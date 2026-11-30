@@ -1,0 +1,12 @@
+{
+  "name": "double-or-nothing",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss --input Styles/tailwind.css --output wwwroot/css/tailwind.css --minify",
+    "watch:css": "npm run build:css -- --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}

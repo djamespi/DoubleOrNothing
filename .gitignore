@@ -1,0 +1,13 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+
+# IDE state
+.vs/
+*.user
+*.suo
+
+# Node dependencies and generated Tailwind CSS
+node_modules/
+.npm-cache/
+/wwwroot/css/tailwind.css
