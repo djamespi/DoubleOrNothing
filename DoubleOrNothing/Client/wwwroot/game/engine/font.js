@@ -193,6 +193,26 @@ const SMALL = {
     '▲': '...|.#.|###|...|...',
     '▼': '...|###|.#.|...|...'
 };
+const OVERLAY_GLYPHS = {
+    a: '....|....|.##.|...#|.###|#.##',
+    e: '....|....|.##.|####|#...|.###',
+    s: '....|....|.###|##..|..##|###.',
+    x: '....|....|#..#|.##.|.##.|#..#',
+    z: '....|....|####|..#.|.#..|####'
+};
+// Keep crossbars, diagonals, and punctuation when removing a pixel row.
+const OVERLAY_OMITTED_ROWS = {
+    K: 1, R: 2, X: 1, Z: 3, k: 1, '0': 3, '2': 1,
+    '?': 2, '+': 1, '=': 1, '$': 6, '&': 3, '#': 3,
+    '→': 0, '←': 0, '↓': 2, '▲': 6, '♥': 6, '♦': 6, '♠': 6, '♣': 6
+};
+export const FONT_H = 7;
+export const SM_H = 5;
+export const BODY_LINE_HEIGHT = FONT_H + 3;
+const OVERLAY_H = 6;
+export const OVERLAY_FONT_SIZE = 'overlay';
+export const OVERLAY_LINE_HEIGHT = OVERLAY_H + 3;
+
 function parse(src) {
     const m = new Map();
     for (const [ch, def] of Object.entries(src)){
@@ -208,12 +228,21 @@ function parse(src) {
 }
 const parsed = parse(GLYPHS);
 const parsedSm = parse(SMALL);
-export const FONT_H = 7;
-export const SM_H = 5;
-export const BODY_LINE_HEIGHT = FONT_H + 3;
-export const fontH = (size = 'md')=>size === 'sm' ? SM_H : FONT_H;
+const parsedOverlay = parse(OVERLAY_GLYPHS);
+for (const [ch, glyph] of parsed) {
+    if (parsedOverlay.has(ch)) continue;
+    const omittedRow = OVERLAY_OMITTED_ROWS[ch] ?? 4;
+    const rows = glyph.rows.length > OVERLAY_H
+        ? glyph.rows.filter((_, i)=>i !== omittedRow)
+        : glyph.rows;
+    parsedOverlay.set(ch, { w: glyph.w, rows });
+}
+export function fontH(size = 'md') {
+    if (size === OVERLAY_FONT_SIZE) return OVERLAY_H;
+    return size === 'sm' ? SM_H : FONT_H;
+}
 function glyphFor(ch, size = 'md') {
-    const m = size === 'sm' ? parsedSm : parsed;
+    const m = size === OVERLAY_FONT_SIZE ? parsedOverlay : size === 'sm' ? parsedSm : parsed;
     return m.get(ch) ?? m.get(ch.toUpperCase()) ?? m.get(' ');
 }
 const cache = new Map();
