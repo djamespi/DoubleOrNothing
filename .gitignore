@@ -11,3 +11,7 @@
 node_modules/
 .npm-cache/
 /DoubleOrNothing/Client/wwwroot/css/tailwind.css
+
+# Supabase CLI state
+/supabase/.temp/
+/supabase/.branches/

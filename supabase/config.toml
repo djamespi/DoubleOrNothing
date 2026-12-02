@@ -1,0 +1,4 @@
+project_id = "double-or-nothing"
+
+[functions.checkpoint]
+verify_jwt = false

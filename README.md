@@ -31,10 +31,17 @@ The .NET build compiles Tailwind automatically. Run `npm run watch:css` in a sec
 | `DoubleOrNothing/Web/` | ASP.NET Core hosting, routes, and site layout |
 | `DoubleOrNothing/Client/` | Blazor WebAssembly game view, JavaScript interop, styles, and browser assets |
 | `DoubleOrNothing/Game/` | C# game rules, run state, economy, and progression |
+| `supabase/` | Checkpoint database migration and Edge Function |
 
 The web host loads the browser client, which calls the game rules library. The client keeps its canvas engine, shared artwork, and scenes under `wwwroot/game/`. Individual minigames live in `presentation/scenes/tables/` within that directory.
 
 See [DESIGN.md](DESIGN.md) for the design and rules recovered from the Figma Make game.
+
+### Checkpoint storage
+
+The game saves the beginning of each night. The title screen offers Continue when a checkpoint exists. A browser-local copy keeps Continue available offline, and an Edge Function syncs checkpoints to the DoubleOrNothing Supabase project. The browser profile and site address identify the save, so checkpoints are scoped to that browser and address.
+
+To point another deployment at a different Supabase project, apply the migration in `supabase/migrations/`, deploy the `checkpoint` Edge Function using `supabase/config.toml`, and set the project endpoint and publishable key in `DoubleOrNothing/Client/wwwroot/game/persistence/checkpoints.js`. The function uses Supabase's server-only service credentials. Never put those credentials in the browser module.
 
 ### Build and publish
 

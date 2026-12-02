@@ -17,6 +17,25 @@ public sealed class GameInterop
         GameJson.Default.GameBootstrap);
 
     [JSInvokable]
+    public string CaptureCheckpoint() => JsonSerializer.Serialize(_economy.CaptureCheckpoint(), GameJson.Default.RunCheckpoint);
+
+    [JSInvokable]
+    public string? RestoreCheckpoint(string json)
+    {
+        try
+        {
+            var checkpoint = JsonSerializer.Deserialize(json, GameJson.Default.RunCheckpoint);
+            return _economy.TryRestoreCheckpoint(checkpoint)
+                ? JsonSerializer.Serialize(_economy.Run, GameJson.Default.GameRun)
+                : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    [JSInvokable]
     public string Change(string action, string? id, double amount, string? note)
     {
         double value = 0;
@@ -108,6 +127,8 @@ internal sealed record GameBootstrap(GameRun Run, IReadOnlyList<TableSpec> Table
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(GameBootstrap))]
 [JsonSerializable(typeof(GameChange))]
+[JsonSerializable(typeof(GameRun))]
+[JsonSerializable(typeof(RunCheckpoint))]
 [JsonSerializable(typeof(PlayingCard[]))]
 [JsonSerializable(typeof(HandValue))]
 [JsonSerializable(typeof(DiceResult))]

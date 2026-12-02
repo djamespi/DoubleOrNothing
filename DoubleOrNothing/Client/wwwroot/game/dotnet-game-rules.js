@@ -30,6 +30,17 @@ export class GameRules {
         return value;
     }
 
+    captureCheckpoint() {
+        return this.json("CaptureCheckpoint");
+    }
+
+    restoreCheckpoint(snapshot) {
+        const restored = this.json("RestoreCheckpoint", JSON.stringify(snapshot));
+        if (!restored) return false;
+        this.#run = restored;
+        return true;
+    }
+
     hand(cards) {
         const ranks = cards.map(card => card.rank);
         const key = ranks.join(",");

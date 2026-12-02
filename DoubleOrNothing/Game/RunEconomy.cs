@@ -8,6 +8,60 @@ public sealed class RunEconomy
 
     public void Start() => Run = new();
 
+    public RunCheckpoint CaptureCheckpoint() => new(
+        1, Run.Night, Run.Cash, Run.Debt, Run.Streak, Run.BestStreak, Run.Biggest,
+        Run.Played, Run.Jackpot, Run.MarkerArmed, [.. Run.Tried], new(Run.Charms),
+        Run.Heirlooms.Where(item => item.Pawned).Select(item => item.Id).ToArray(), [.. Run.Ledger]);
+
+    public bool TryRestoreCheckpoint(RunCheckpoint? checkpoint)
+    {
+        var run = new GameRun();
+        if (checkpoint is null || checkpoint.Version != 1 || checkpoint.Night < 1 || checkpoint.Night > run.MaxNights ||
+            !double.IsFinite(checkpoint.Cash) || checkpoint.Cash < 0 ||
+            !double.IsFinite(checkpoint.Debt) || checkpoint.Debt <= 0 || checkpoint.Debt > run.StartDebt ||
+            !double.IsFinite(checkpoint.Biggest) || checkpoint.Biggest < 0 ||
+            !double.IsFinite(checkpoint.Jackpot) || checkpoint.Jackpot < GameRun.BaseJackpot ||
+            checkpoint.Played < 0 || checkpoint.Played > (checkpoint.Night - 1) * run.HandsPerNight ||
+            checkpoint.Streak < 0 || checkpoint.BestStreak < checkpoint.Streak || checkpoint.BestStreak > checkpoint.Played)
+        {
+            return false;
+        }
+
+        if (checkpoint.Charms is null || checkpoint.Charms.Count != run.Charms.Count ||
+            run.Charms.Keys.Any(id => !checkpoint.Charms.TryGetValue(id, out var count) || count < 0) ||
+            (checkpoint.MarkerArmed && checkpoint.Charms["marker"] == 0) ||
+            checkpoint.Tried is null || checkpoint.Tried.Any(id => !GameCatalog.Tables.Any(table => table.Id == id && table.Night <= checkpoint.Night)) ||
+            checkpoint.Pawned is null || checkpoint.Pawned.Any(id => !run.Heirlooms.Any(item => item.Id == id)) ||
+            checkpoint.Ledger is null || checkpoint.Ledger.Length == 0 || checkpoint.Ledger.Any(entry => entry is null ||
+                entry.Night < 1 || entry.Night > checkpoint.Night || !double.IsFinite(entry.Delta) || string.IsNullOrWhiteSpace(entry.What)))
+        {
+            return false;
+        }
+
+        run.Night = checkpoint.Night;
+        run.Cash = checkpoint.Cash;
+        run.Debt = checkpoint.Debt;
+        run.Streak = checkpoint.Streak;
+        run.BestStreak = checkpoint.BestStreak;
+        run.Biggest = checkpoint.Biggest;
+        run.Played = checkpoint.Played;
+        run.Jackpot = checkpoint.Jackpot;
+        run.MarkerArmed = checkpoint.MarkerArmed;
+        run.Tried.AddRange(checkpoint.Tried.Distinct());
+        foreach (var (id, count) in checkpoint.Charms)
+        {
+            run.Charms[id] = count;
+        }
+        foreach (var item in run.Heirlooms)
+        {
+            item.Pawned = checkpoint.Pawned.Contains(item.Id);
+        }
+        run.Ledger.Clear();
+        run.Ledger.AddRange(checkpoint.Ledger);
+        Run = run;
+        return true;
+    }
+
     public static double Round(double value) => Math.Floor(value + 0.5);
 
     public static double VigFor(int night, double debt, int startDebt, int maxNights) =>
