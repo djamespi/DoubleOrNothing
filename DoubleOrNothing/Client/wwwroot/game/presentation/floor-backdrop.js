@@ -231,15 +231,13 @@ export class FloorBackdrop {
         g.px(wcx, 155, P.amber4);
         for(let i = 0; i < 6; i++)g.rect(cx(rw + 2 + i * 6), 157, 5, 3, RED_NUMS.has(i + 1) ? P.red2 : P.ink0);
         const pw = SPOTS.pawn;
-        for(let i = 0; i < 3; i++){
-            const bx = cx(pw - 18 + i * 9);
-            g.rect(bx + 2, 52, 1, 6, P.amber1);
-            g.disc(bx + 2, 62, 3, P.amber3);
-            g.px(bx + 1, 61, P.amber4);
+        this.plaque(g, cx(pw), 42, 'PAWN · LOANS', P.amber3);
+        for (const offset of [-14, 0, 14]) {
+            const x = cx(pw + offset);
+            g.rect(x, 52, 1, 6, P.amber1);
+            g.disc(x, 62, 3, P.amber3);
+            g.px(x - 1, 61, P.amber4);
         }
-        g.text('PAWN · LOANS', cx(pw + 18), 60, P.amber3, {
-            align: 'center'
-        });
         drawPerson(g, cx(pw), 140, {
             facing: -1,
             t,
