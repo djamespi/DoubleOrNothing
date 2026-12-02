@@ -154,9 +154,11 @@ export class Game {
         this.shakeT = Math.max(0, this.shakeT - dt);
         this.flashT = Math.max(0, this.flashT - dt);
         const g = this.g;
+        const ctx = g.ctx;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         const sx = this.shakeT > 0 ? Math.round((Math.random() - 0.5) * 2 * this.shakeAmp) : 0;
         const sy = this.shakeT > 0 ? Math.round((Math.random() - 0.5) * 2 * this.shakeAmp) : 0;
-        g.setOrigin(sx, sy);
+        ctx.setTransform(1, 0, 0, 1, sx, sy);
         g.rect(-8, -8, W + 16, H + 16, P.ink0);
         this.scene.draw(g);
         for(let i = this.particles.length - 1; i >= 0; i--){
@@ -186,7 +188,7 @@ export class Game {
                 outline: P.ink0
             });
         }
-        g.setOrigin();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
         if (this.scene.hud) this.drawHud(g);
         if (this.tut && this.transDir === 0) this.tut.draw(g, this);
         this.drawTip(g, dt);

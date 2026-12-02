@@ -2,8 +2,6 @@ import { glyphCanvas, glyphRows, measure } from './font.js';
 import { P } from './palette.js';
 export const W = 384;
 export const H = 216;
-export const CLOSEUP_W = 336;
-export const CLOSEUP_H = 189;
 const BAYER = [
     0,
     8,
@@ -25,27 +23,9 @@ const BAYER = [
 export class Gfx {
     ctx;
     patterns = new Map();
-    #closeupBuffer;
-    constructor(ctx, pixelRatio = 1){
+    constructor(ctx){
         this.ctx = ctx;
-        this.pixelRatio = pixelRatio;
         ctx.imageSmoothingEnabled = false;
-    }
-    setOrigin(x = 0, y = 0) {
-        const ratio = this.pixelRatio;
-        this.ctx.setTransform(ratio, 0, 0, ratio, x * ratio, y * ratio);
-    }
-    closeup(draw, x = (W - CLOSEUP_W) / 2, y = Math.floor((H - CLOSEUP_H) / 2)) {
-        if (!this.#closeupBuffer) {
-            const canvas = document.createElement('canvas');
-            canvas.width = W;
-            canvas.height = H;
-            this.#closeupBuffer = new Gfx(canvas.getContext('2d'));
-        }
-        const artwork = this.#closeupBuffer;
-        artwork.ctx.clearRect(0, 0, W, H);
-        draw(artwork);
-        this.ctx.drawImage(artwork.ctx.canvas, x, y, CLOSEUP_W, CLOSEUP_H, 0, 0, W, H);
     }
     rect(x, y, w, h, c) {
         this.ctx.fillStyle = c;

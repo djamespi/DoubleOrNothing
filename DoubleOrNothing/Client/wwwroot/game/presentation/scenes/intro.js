@@ -252,31 +252,29 @@ export class IntroScene {
         const shot = SHOTS[this.idx];
         const t = this.t;
         const st = this.shotT;
-        g.closeup(artwork=>{
-            switch(shot.shot){
-                case 'apartment':
-                    this.drawApartment(artwork);
-                    break;
-                case 'drown':
-                    this.drawDrown(artwork);
-                    break;
-                case 'grab':
-                    this.drawGrab(artwork);
-                    break;
-                case 'office':
-                    this.office.draw(artwork, t);
-                    break;
-                case 'note':
-                    this.drawNote(artwork);
-                    break;
-                case 'locked':
-                    this.drawLocked(artwork);
-                    break;
-                case 'floor':
-                    this.floor.draw(artwork, t, clamp(st * 70, 0, WORLD_W - W), this.game);
-                    break;
-            }
-        });
+        switch(shot.shot){
+            case 'apartment':
+                this.drawApartment(g);
+                break;
+            case 'drown':
+                this.drawDrown(g);
+                break;
+            case 'grab':
+                this.drawGrab(g);
+                break;
+            case 'office':
+                this.office.draw(g, t);
+                break;
+            case 'note':
+                this.drawNote(g);
+                break;
+            case 'locked':
+                this.drawLocked(g);
+                break;
+            case 'floor':
+                this.floor.draw(g, t, clamp(st * 70, 0, WORLD_W - W), this.game);
+                break;
+        }
         g.rect(0, 0, W, 16, P.ink0);
         g.text('ESC  Skip', W - 8, 5, P.slate, {
             align: 'right',

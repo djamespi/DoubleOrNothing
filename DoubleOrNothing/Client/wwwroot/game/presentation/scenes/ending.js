@@ -39,27 +39,23 @@ export class EndingScene {
         const r = this.game.run;
         const t = this.t;
         if (this.win) {
+            this.street.draw(g, t);
             const x = 192 + t * 18;
-            g.closeup(artwork=>{
-                this.street.draw(artwork, t);
-                drawWalker(artwork, x, 166, t, x < 420, 1, P.amber4);
-            });
+            drawWalker(g, x, 166, t, x < 420, 1, P.amber4);
             if (Math.random() < 0.05) this.game.burst(Math.random() * W, 0, 3, [
                 P.amber3,
                 P.bone
             ], 0.5, 0.03);
         } else {
-            g.closeup(artwork=>{
-                this.office.draw(artwork, t, 'angry');
-                artwork.alpha(0.35, ()=>artwork.rect(0, 0, W, H, P.red0));
-                drawPerson(artwork, 60, 210, {
-                    facing: 1,
-                    t,
-                    apron: true,
-                    hair: 'slick',
-                    rim: P.red3,
-                    arm: 'deal'
-                });
+            this.office.draw(g, t, 'angry');
+            g.alpha(0.35, ()=>g.rect(0, 0, W, H, P.red0));
+            drawPerson(g, 60, 210, {
+                facing: 1,
+                t,
+                apron: true,
+                hair: 'slick',
+                rim: P.red3,
+                arm: 'deal'
             });
         }
         const k = clamp(t * 1.2, 0, 1);

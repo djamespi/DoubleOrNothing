@@ -1,6 +1,6 @@
 import { audio } from '../../engine/audio.js';
 import { BODY_LINE_HEIGHT, measure, wrap } from '../../engine/font.js';
-import { CLOSEUP_H, CLOSEUP_W, H, W, clamp } from '../../engine/gfx.js';
+import { H, W, clamp } from '../../engine/gfx.js';
 import { P } from '../../engine/palette.js';
 import { icon, portrait } from '../art.js';
 import { drawWalker } from '../backdrops.js';
@@ -17,13 +17,6 @@ import { SlotsScene } from './tables/slots.js';
 import { FloorBackdrop, SPOTS, WORLD_W } from '../floor-backdrop.js';
 
 const FEET = 198;
-const VIEW_TOP = 21;
-const SPOT_RADIUS = 26;
-const SPOT_TOP = 40;
-const SPOT_BOTTOM = 200;
-const cameraAt = x => clamp(x - CLOSEUP_W / 2, 0, WORLD_W - CLOSEUP_W);
-const screenY = y => (y - VIEW_TOP) * H / CLOSEUP_H;
-const worldY = y => y * CLOSEUP_H / H + VIEW_TOP;
 const isTable = id => GAMES.some(table => table.id === id);
 
 const QUIPS = {
@@ -112,19 +105,7 @@ export class FloorScene {
         this.newNight = newNight;
         this.px = spawn ? SPOTS[spawn] : 60;
         this.nightCard = newNight ? 4.2 : 0;
-        this.cam = cameraAt(this.px);
-    }
-    screenX(x) {
-        return (x - Math.round(this.cam)) * W / CLOSEUP_W;
-    }
-    worldX(x) {
-        return x * CLOSEUP_W / W + Math.round(this.cam);
-    }
-    spotAt(x, y) {
-        const wy = worldY(y);
-        if (wy <= SPOT_TOP || wy >= SPOT_BOTTOM) return;
-        const wx = this.worldX(x);
-        return Object.keys(SPOTS).find(id=>Math.abs(SPOTS[id] - wx) < SPOT_RADIUS);
+        this.cam = clamp(this.px - W / 2, 0, WORLD_W - W);
     }
     enter() {
         audio.music('parlor');
@@ -229,10 +210,10 @@ export class FloorScene {
                     title: 'WELCOME TO THE FLOOR',
                     text: 'Walk with A/D or the arrow keys, or click the floor. Press E, or click a table, to sit down.',
                     rect: [
-                        this.screenX(this.px - 14),
-                        screenY(168),
-                        28 * W / CLOSEUP_W,
-                        34 * H / CLOSEUP_H
+                        Math.round(this.px - this.cam) - 14,
+                        168,
+                        28,
+                        34
                     ]
                 },
                 {
@@ -263,10 +244,10 @@ export class FloorScene {
                     title: 'SAL AND ISAAC',
                     text: "Sal's bar sells one-use charms. Isaac's pawn cage buys your heirlooms when you run dry.",
                     rect: [
-                        this.screenX(78),
-                        screenY(40),
-                        100 * W / CLOSEUP_W,
-                        150 * H / CLOSEUP_H
+                        78,
+                        40,
+                        100,
+                        150
                     ]
                 },
                 {
@@ -318,7 +299,7 @@ export class FloorScene {
                 audio.step();
             }
         }
-        const camT = cameraAt(this.px);
+        const camT = clamp(this.px - W / 2, 0, WORLD_W - W);
         this.cam += (camT - this.cam) * Math.min(1, dt * 6);
         this.barkCooldown -= dt;
         const near = this.nearest();
@@ -331,15 +312,15 @@ export class FloorScene {
             this.use(near);
         }
         if (inp.pressed && inp.my > 15) {
-            const wx = this.worldX(inp.mx);
-            const hit = this.spotAt(inp.mx, inp.my);
+            const wx = inp.mx + this.cam;
+            const hit = Object.keys(SPOTS).find((id)=>Math.abs(SPOTS[id] - wx) < 26 && inp.my > 40 && inp.my < 200);
             if (hit) {
                 if (Math.abs(SPOTS[hit] - this.px) < 22) this.use(hit);
                 else {
                     this.target = SPOTS[hit] + (this.px < SPOTS[hit] ? -14 : 14);
                     this.pendingUse = hit;
                 }
-            } else if (worldY(inp.my) > 150) {
+            } else if (inp.my > 150) {
                 this.target = clamp(wx, 16, WORLD_W - 30);
                 this.pendingUse = null;
             }
@@ -361,17 +342,11 @@ export class FloorScene {
         const game = this.game;
         const t = this.t;
         const r = game.run;
-        const cam = Math.round(this.cam);
-        const playerX = Math.round(this.px - cam);
-        g.closeup(artwork=>{
-            this.bd.draw(artwork, t, cam, game);
-            artwork.alpha(0.35, ()=>artwork.rect(playerX - 6, FEET, 13, 2, P.ink0));
-            drawWalker(artwork, playerX, FEET, t, this.walking, this.face, P.amber3);
-        }, 0, VIEW_TOP);
+        this.bd.draw(g, t, this.cam, game);
         const nw = this.newest();
         if (nw) {
-            const x = Math.round(this.screenX(SPOTS[nw]));
-            const y = screenY(56) + Math.round(Math.sin(t * 5) * 2);
+            const x = Math.round(SPOTS[nw] - this.cam);
+            const y = 22 + Math.round(Math.sin(t * 5) * 2);
             g.panel(x - 14, y, 28, 11, P.amber3, P.amber4, P.amber4);
             g.text('NEW', x, y + 2, P.ink0, {
                 align: 'center'
@@ -382,24 +357,26 @@ export class FloorScene {
                 P.bone
             ], 0.6, 0.02);
         }
-        const id = !this.menu && this.spotAt(game.input.mx, game.input.my);
-        if (id) {
+        const wx = game.input.mx + this.cam;
+        if (!this.menu && game.input.my > 40 && game.input.my < 200) for (const id of Object.keys(SPOTS)){
+            if (Math.abs(SPOTS[id] - wx) >= 26) continue;
             game.cursor = 'pointer';
-            const x = this.screenX(SPOTS[id]);
-            g.text('▼', x, screenY(71) + Math.round(Math.sin(t * 6)), P.amber4, {
+            const x = Math.round(SPOTS[id] - this.cam);
+            g.text('▼', x, 66 + Math.round(Math.sin(t * 6)), P.amber4, {
                 align: 'center'
             });
             const locked = isTable(id) && !unlocked(r, id);
             const tip = locked ? `${gameSpec(id).name}: Closed until night ${gameSpec(id).night}. ${SPOT_TIPS[id]}` : SPOT_TIPS[id];
-            const left = this.screenX(SPOTS[id] - SPOT_RADIUS);
-            const right = this.screenX(SPOTS[id] + SPOT_RADIUS);
-            game.tip(`spot-${id}`, left, screenY(SPOT_TOP), right - left, screenY(SPOT_BOTTOM) - screenY(SPOT_TOP), tip);
+            game.tip(`spot-${id}`, x - 26, 40, 52, 160, tip);
         }
+        const sx = Math.round(this.px - this.cam);
+        g.alpha(0.35, ()=>g.rect(sx - 6, FEET, 13, 2, P.ink0));
+        drawWalker(g, sx, FEET, t, this.walking, this.face, P.amber3);
         const near = this.nearest();
         if (near && !this.menu) {
             const label = this.label(near);
             const w = measure(label) + 22;
-            const x = clamp(Math.round(this.screenX(SPOTS[near]) - w / 2), 2, W - w - 2);
+            const x = clamp(Math.round(SPOTS[near] - this.cam - w / 2), 2, W - w - 2);
             const y = 202 + Math.round(Math.sin(t * 4));
             g.panel(x, y, w, 13, P.ink0, P.amber2, P.amber1);
             g.rect(x + 3, y + 2, 9, 9, P.amber3);
@@ -409,20 +386,19 @@ export class FloorScene {
             g.text(label, x + 15, y + 3, P.amber4);
         }
         if (this.barks) {
-            const bx = this.screenX(SPOTS[this.barks.spot]);
+            const bx = SPOTS[this.barks.spot] - this.cam;
             const by = this.barks.spot === 'pawn' ? 118 : this.barks.spot === 'door' ? 160 : 138;
-            g.alpha(clamp(this.barks.t * 3, 0, 1), ()=>bubble(g, bx + (this.barks.spot === 'door' ? 24 : 0), screenY(by), this.barks.text, 150));
+            g.alpha(clamp(this.barks.t * 3, 0, 1), ()=>bubble(g, bx + (this.barks.spot === 'door' ? 24 : 0), by, this.barks.text, 150));
         }
         const mw = 120;
         const mx = W - mw - 6;
-        const my = 15;
-        g.rect(mx, my, mw, 5, P.ink0);
+        g.rect(mx, 18, mw, 5, P.ink0);
         for (const id of Object.keys(SPOTS)){
             const c = isTable(id) ? unlocked(r, id) ? id === nw ? P.amber4 : P.amber2 : P.ink3 : id === 'door' ? P.red3 : P.fog;
-            g.rect(mx + SPOTS[id] / WORLD_W * mw, my + 1, 2, 3, c);
+            g.rect(mx + SPOTS[id] / WORLD_W * mw, 19, 2, 3, c);
         }
-        g.rect(mx + this.px / WORLD_W * mw - 1, my, 3, 5, P.bone);
-        game.tip('minimap', mx, my, mw, 6, 'Map of the floor. Gold marks are open tables, grey ones are closed. The red mark is Vane.');
+        g.rect(mx + this.px / WORLD_W * mw - 1, 17, 3, 7, P.bone);
+        game.tip('minimap', mx, 16, mw, 9, 'Map of the floor. Gold marks are open tables, grey ones are closed. The red mark is Vane.');
         if (this.menu === 'shop') this.drawShop(g);
         if (this.menu === 'pawn') this.drawPawn(g);
         if (this.nightCard > 0) this.drawNightCard(g);
