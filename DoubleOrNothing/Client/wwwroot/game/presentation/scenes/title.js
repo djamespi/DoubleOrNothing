@@ -62,11 +62,11 @@ export class TitleScene {
             align: 'center',
             outline: P.ink0
         });
-        g.text('NOTHING', W / 2, y + 3, P.red1, {
+        g.text('NOTHING?', W / 2, y + 3, P.red1, {
             scale: 3,
             align: 'center'
         });
-        g.text('NOTHING', W / 2, y, P.red3, {
+        g.text('NOTHING?', W / 2, y, P.red3, {
             scale: 3,
             align: 'center',
             outline: P.ink0
