@@ -1,0 +1,51 @@
+# DoubleOrNothing
+
+The game's title screen reads **The Red Ledger**. This reference was reconstructed from the [Figma Make project](https://www.figma.com/make/ZgmnvM42MqRXyNEMZUv189/DoubleOrNothing) because its source export did not contain a `DESIGN.md`.
+
+## Story and objective
+
+The player owes the syndicate $5,000 after taking out loans to keep up with rent and interest. On a rainy night, Mr. Vane's men bring the player to a locked underground casino. Vane provides a $250 stake and gives the player five nights to pay off the debt. Clearing the ledger is the only way out.
+
+The opening menu offers **Sign the Ledger**, **Skip the Story**, and a music toggle. The story moves through the apartment and rising bills, the encounter on 4th Street, Vane's office, the signed note, the locked stairs, and a view of the floor.
+
+## Run and economy
+
+- The player starts with six hands per night. A completed round spends one candle and records the outcome in the ledger. With no candles left, the tables close for that night.
+- Mr. Vane collects a dawn vig. Its base is $200, $400, $700, and $1,000 on nights one through four. The game scales those amounts by the remaining share of the original debt, applies a 40% ratio floor, rounds to the nearest $25, and enforces a $50 minimum. On night five the entire remaining debt is due.
+- The player can pay principal in the office during the night or add principal to an eligible dawn payment. Principal payments lower future vigs. Paying the debt in full ends the run immediately. Paying the vig allows the next night and replenishes the candles.
+- Profit multipliers depend on the streak before the current win. Two previous wins pay 1.15×, three pay 1.3×, and four or more pay 1.5×. A loss breaks the streak. A push preserves it.
+- Stakes use $10, $25, $50, $100, and $500 chips, with Clear and All In controls. Stakes stay within available cash. The HUD shows the night, candles, cash, streak, debt, and vig.
+
+## Casino floor
+
+From left to right, the floor contains the exit stairs, Sal's bar, six tables, Isaac's pawn cage, and Vane's office. The player walks with A/D, the left and right arrows, or a click on the floor. Use E or click a location to interact. Escape generally returns from a table after the current round ends. M toggles music. First-visit tutorials can be advanced or dismissed, and hovering reveals contextual tips.
+
+| Opens | Table | Host | Rules |
+| --- | --- | --- | --- |
+| Night 1 | Velvet 21 | Madame Solange | Four-deck blackjack. Aces count as 1 or 11, the dealer stands on 17, a natural pays 3:2, and an ordinary win pays even money. Hit, stand, double, or surrender half the stake. |
+| Night 1 | Gilded Crown | The Machine | Three reels, with the center row as the payline. Pairs and triples pay by symbol. Hold reels and respin once for half the stake, subject to a $5 minimum. Each initial spin grows the jackpot from $1,500. Three crowns pay 50× plus the jackpot. |
+| Night 2 | Devil's Bones | Lucky | Roll three dice and climb a cash-out ladder from 1.4× to 13×. A skull burns the pot, a pair adds a rung, and triples pay the top rung. Fever uses four dice and adds a second rung to a clean roll. |
+| Night 3 | Midnight Hi-Lo | Pearl | Call higher or lower, with aces high. Odds depend on the current rank. Equal ranks push, and one skip per round swaps the displayed card. A wrong call loses the pot. Cash out after a correct call or automatically after ten. |
+| Night 4 | Rat Race | Otto | Back one of five rats at 3×, 4×, 5×, 8×, or 12×. The winner is drawn with weights proportional to the inverse of the listed odds. |
+| Night 5 | Red Wheel | Roux | A single-zero wheel with straight-up bets paying 35:1, dozens paying 2:1, and outside bets paying 1:1. Zero defeats the outside bets. |
+
+### Charms and heirlooms
+
+| Charm | Cost | Effect |
+| --- | ---: | --- |
+| Marked Sleeve | $120 | Peek at the blackjack dealer's hidden card. |
+| Loaded Die | $150 | Turn one skull into a six when exactly one skull appears on the roll. |
+| Brass Magnet | $160 | Nudge one slot reel up or down by one symbol. |
+| Double Marker | $140 | Arm it to double profit on the next win and then spend one marker. |
+
+Isaac buys Father's Watch ($200), Wedding Band ($350), and Coupe Keys ($500). Each can be sold once. When the player is short before the final dawn, Vane can take remaining heirlooms toward raising the required cash.
+
+## Endings
+
+**The Ledger Burns** shows a dry sunrise when the debt is paid. **Ink in the Red** shows a different explanation for bankruptcy, a missed vig, or an unpaid debt at the deadline. The summary includes nights reached, hands played, biggest win, best streak, heirlooms kept, and remaining cash or debt.
+
+## Art, sound, and persistence
+
+The game uses a 384 × 216 pixel canvas scaled to fit the window at 16:9. A hand-drawn bitmap font and a restrained noir palette carry the UI. Amber marks light and chips, red marks debt and danger, and green and teal appear on felt and account controls. Backgrounds, portraits, card faces, dice, slot symbols, rain, and effects are drawn in code. Web Audio synthesizes the chip-jazz soundtrack, rain, voices, and game sounds after a user gesture.
+
+The run starts fresh when a new game begins. The browser remembers which tutorials the player has completed.

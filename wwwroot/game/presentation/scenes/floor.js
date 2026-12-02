@@ -1,0 +1,539 @@
+import { audio } from '../../engine/audio.js';
+import { measure, wrap } from '../../engine/font.js';
+import { H, W, clamp } from '../../engine/gfx.js';
+import { P } from '../../engine/palette.js';
+import { icon, portrait } from '../art.js';
+import { drawWalker } from '../backdrops.js';
+import { bubble } from '../overlays.js';
+import { CHARMS, GAMES, gameSpec, money, unlocked } from '../state.js';
+import { BlackjackScene } from './blackjack.js';
+import { DiceScene } from './dice.js';
+import { EndingScene } from './ending.js';
+import { HiLoScene } from './hilo.js';
+import { OfficeScene } from './office.js';
+import { RatsScene } from './rats.js';
+import { RouletteScene } from './roulette.js';
+import { SlotsScene } from './slots.js';
+import { FloorBackdrop, SPOTS, WORLD_W } from '../floor-backdrop.js';
+
+const FEET = 198;
+const isTable = id => GAMES.some(table => table.id === id);
+
+const QUIPS = {
+    stairs: [
+        '...'
+    ],
+    bar: [
+        'WHAT ARE YOU DRINKING? LUCK?',
+        'I SELL THINGS THAT HELP. QUIETLY.',
+        'VANE DOES NOT CHECK SLEEVES.'
+    ],
+    blackjack: [
+        'SIT, DARLING. TWENTY-ONE IS A SHORT WALK.',
+        'THE CARDS LIKE A STEADY HAND.',
+        'I PAY THREE TO TWO ON A NATURAL.'
+    ],
+    slots: [
+        '*CLINK* *WHIRR*',
+        'THE CROWN JACKPOT KEEPS GROWING...',
+        'THREE CROWNS. JUST ONCE.'
+    ],
+    dice: [
+        'ROLL THE BONES! AVOID THE EYE!',
+        'THIRTEEN TIMES YOUR MONEY, PAL!',
+        'GREED IS GOOD. UNTIL IT ISNT.'
+    ],
+    hilo: [
+        'HIGHER OR LOWER, HONEY? SIMPLE.',
+        'EVERY RIGHT CALL, THE POT GROWS.',
+        'QUIT WHILE YOU ARE PRETTY.'
+    ],
+    rats: [
+        'PICK A RAT, ANY RAT!',
+        'TWO-TOES IS DUE. I CAN FEEL IT.',
+        'LONG SHOTS PAY TWELVE TO ONE!'
+    ],
+    roulette: [
+        'ROUGE OU NOIR, MONSIEUR?',
+        'ONE NUMBER. THIRTY-FIVE TO ONE.',
+        'THE WHEEL HAS NO MEMORY.'
+    ],
+    pawn: [
+        'EVERYTHING HAS A PRICE, FRIEND.',
+        'I BUY MEMORIES. CHEAP.',
+        'NO REFUNDS. NO QUESTIONS.'
+    ],
+    door: [
+        'THE BOSS IS BUSY.',
+        'KNOCK WHEN YOU GOT HIS MONEY.',
+        '...'
+    ]
+};
+const SPOT_TIPS = {
+    stairs: 'THE WAY OUT. CHAINED FROM OUTSIDE UNTIL THE DEBT IS PAID.',
+    bar: "SAL'S BAR. BUY ONE-USE CHARMS THAT BEND THE ODDS AT THE TABLES.",
+    blackjack: gameSpec('blackjack').blurb,
+    slots: gameSpec('slots').blurb,
+    dice: gameSpec('dice').blurb,
+    hilo: gameSpec('hilo').blurb,
+    rats: gameSpec('rats').blurb,
+    roulette: gameSpec('roulette').blurb,
+    pawn: "ISAAC'S PAWN CAGE. SELL YOUR HEIRLOOMS FOR EMERGENCY CASH.",
+    door: "MR. VANE'S OFFICE. PAY DEBT EARLY, OR FACE HIM AT DAWN."
+};
+export class FloorScene {
+    game;
+    newNight;
+    hud = true;
+    t = 0;
+    bd = new FloorBackdrop();
+    px;
+    face = 1;
+    target = null;
+    pendingUse = null;
+    walking = false;
+    stepAcc = 0;
+    cam = 0;
+    menu = null;
+    barks = null;
+    barkCooldown = 2;
+    nightCard;
+    doomT = 0;
+    tutQueued = true;
+    constructor(game, newNight = false, spawn){
+        this.game = game;
+        this.newNight = newNight;
+        this.px = spawn ? SPOTS[spawn] : 60;
+        this.nightCard = newNight ? 4.2 : 0;
+        this.cam = clamp(this.px - W / 2, 0, WORLD_W - W);
+    }
+    enter() {
+        audio.music('parlor');
+        audio.rain(0.35, true);
+        const r = this.game.run;
+        if (this.newNight) this.game.after(500, ()=>audio.unlock());
+        else if (r.hands <= 0) this.game.say('DAWN IS COMING. MR. VANE IS WAITING.');
+    }
+    newest() {
+        const r = this.game.run;
+        const g = GAMES.filter((x)=>x.night === r.night && !r.tried.includes(x.id));
+        return g.length ? g[g.length - 1].id : null;
+    }
+    canPlay() {
+        const r = this.game.run;
+        return r.hands > 0 && r.cash > 0;
+    }
+    use(id) {
+        const game = this.game;
+        const r = game.run;
+        this.pendingUse = null;
+        if (id === 'stairs') {
+            this.bark('door', 'CHAINED FROM OUTSIDE. NOBODY LEAVES UNTIL THE LEDGER IS CLEAN.');
+            audio.chain();
+            return;
+        }
+        if (id === 'bar') {
+            this.menu = 'shop';
+            audio.select();
+            return;
+        }
+        if (id === 'pawn') {
+            this.menu = 'pawn';
+            audio.select();
+            return;
+        }
+        if (id === 'door') {
+            audio.door();
+            game.go(()=>new OfficeScene(game, r.hands <= 0 ? 'dawn' : 'visit'));
+            return;
+        }
+        if (!isTable(id)) return;
+        if (!unlocked(r, id)) {
+            audio.deny();
+            this.bark(id, `ROPED OFF. ${gameSpec(id).name} OPENS ON NIGHT ${gameSpec(id).night}.`);
+            return;
+        }
+        if (!this.canPlay()) {
+            audio.deny();
+            if (r.hands <= 0) this.bark(id, 'TABLES ARE CLOSED. DAWN IS COMING. GO SEE THE BOSS.');
+            else this.bark(id, 'NO CHIPS, NO SEAT. TRY THE PAWN CAGE.');
+            return;
+        }
+        audio.select();
+        game.change('visitTable', id);
+        const make = {
+            blackjack: ()=>new BlackjackScene(game),
+            slots: ()=>new SlotsScene(game),
+            dice: ()=>new DiceScene(game),
+            hilo: ()=>new HiLoScene(game),
+            rats: ()=>new RatsScene(game),
+            roulette: ()=>new RouletteScene(game)
+        };
+        game.go(make[id]);
+    }
+    bark(spot, text) {
+        this.barks = {
+            spot,
+            text,
+            t: 3
+        };
+        this.barkCooldown = 6;
+    }
+    label(id) {
+        const r = this.game.run;
+        if (isTable(id)) return unlocked(r, id) ? `PLAY ${gameSpec(id).name}` : `CLOSED · OPENS NIGHT ${gameSpec(id).night}`;
+        switch(id){
+            case 'stairs':
+                return 'TRY THE EXIT';
+            case 'bar':
+                return "SAL'S BAR · CHARMS";
+            case 'pawn':
+                return 'PAWN CAGE';
+            default:
+                return r.hands <= 0 ? 'FACE MR. VANE · DAWN' : r.cash >= r.debt ? 'PAY OFF THE DEBT' : "VANE'S OFFICE";
+        }
+    }
+    update(dt) {
+        this.t += dt;
+        const game = this.game;
+        const inp = game.input;
+        const r = game.run;
+        this.nightCard = Math.max(0, this.nightCard - dt);
+        if (this.barks) {
+            this.barks.t -= dt;
+            if (this.barks.t <= 0) this.barks = null;
+        }
+        if (this.tutQueued && this.nightCard <= 0) {
+            this.tutQueued = false;
+            game.tutorial('floor', 'vane', [
+                {
+                    title: 'WELCOME TO THE FLOOR',
+                    text: 'WALK WITH A/D OR THE ARROW KEYS, OR CLICK THE FLOOR. PRESS E, OR CLICK A TABLE, TO SIT DOWN.',
+                    rect: [
+                        Math.round(this.px - this.cam) - 14,
+                        168,
+                        28,
+                        34
+                    ]
+                },
+                {
+                    title: 'THE CANDLES',
+                    text: 'YOU GET SIX HANDS A NIGHT. EVERY ROUND YOU PLAY BURNS ONE CANDLE. NO CANDLES, NO TABLES.',
+                    rect: [
+                        66,
+                        1,
+                        44,
+                        12
+                    ]
+                },
+                {
+                    title: 'THE DEBT AND THE VIG',
+                    text: 'THE RED NUMBER IS WHAT YOU OWE. AT DAWN I TAKE MY VIG. PAY EARLY AND THE VIG SHRINKS.',
+                    rect: [
+                        206,
+                        1,
+                        166,
+                        12
+                    ]
+                },
+                {
+                    title: 'A NEW TABLE EACH NIGHT',
+                    text: 'TWO TABLES ARE OPEN TONIGHT. ONE MORE OPENS EVERY NIGHT. ROPED-OFF TABLES ARE STILL CLOSED.'
+                },
+                {
+                    title: 'SAL AND ISAAC',
+                    text: "SAL'S BAR SELLS ONE-USE CHARMS. ISAAC'S PAWN CAGE BUYS YOUR HEIRLOOMS WHEN YOU RUN DRY.",
+                    rect: [
+                        78,
+                        40,
+                        100,
+                        150
+                    ]
+                },
+                {
+                    title: 'MY DOOR',
+                    text: 'MY OFFICE IS AT THE FAR END. KNOCK TO PAY DEBT EARLY. WHEN THE CANDLES ARE OUT, YOU COME SEE ME.'
+                },
+                {
+                    title: 'ONE LAST THING',
+                    text: 'HOLD YOUR CURSOR STILL OVER ANYTHING FOR A MOMENT AND YOU WILL LEARN WHAT IT DOES. NOW GO.'
+                }
+            ]);
+        }
+        if (r.cash <= 0 && r.heirlooms.every((h)=>h.pawned) && !this.menu) {
+            this.doomT += dt;
+            if (this.doomT > 0.1 && this.doomT - dt <= 0.1) this.bark('door', 'BROKE AND NOTHING LEFT TO SELL. THE BOSS WANTS A WORD.');
+            if (this.doomT > 2.6) {
+                game.change('end', 'bankrupt');
+                game.go(()=>new EndingScene(game));
+            }
+        }
+        if (this.menu) {
+            if (inp.key('escape')) {
+                this.menu = null;
+                audio.back();
+            }
+            return;
+        }
+        let dir = 0;
+        if (inp.held('a', 'arrowleft')) dir -= 1;
+        if (inp.held('d', 'arrowright')) dir += 1;
+        if (game.tut) dir = 0;
+        if (dir !== 0) {
+            this.target = null;
+            this.pendingUse = null;
+        } else if (this.target !== null) {
+            const d = this.target - this.px;
+            if (Math.abs(d) < 2) {
+                this.target = null;
+                if (this.pendingUse) this.use(this.pendingUse);
+            } else dir = Math.sign(d);
+        }
+        this.walking = dir !== 0;
+        if (dir !== 0) {
+            this.face = dir > 0 ? 1 : -1;
+            this.px = clamp(this.px + dir * 86 * dt, 16, WORLD_W - 30);
+            this.stepAcc += dt;
+            if (this.stepAcc > 0.3) {
+                this.stepAcc = 0;
+                audio.step();
+            }
+        }
+        const camT = clamp(this.px - W / 2, 0, WORLD_W - W);
+        this.cam += (camT - this.cam) * Math.min(1, dt * 6);
+        this.barkCooldown -= dt;
+        const near = this.nearest();
+        if (near && !this.barks && this.barkCooldown <= 0 && near !== 'stairs' && (!isTable(near) || unlocked(r, near))) {
+            const list = QUIPS[near];
+            this.bark(near, list[Math.floor(Math.random() * list.length)]);
+        }
+        if (near && inp.key('e', 'enter', ' ')) {
+            inp.consume();
+            this.use(near);
+        }
+        if (inp.pressed && inp.my > 15) {
+            const wx = inp.mx + this.cam;
+            const hit = Object.keys(SPOTS).find((id)=>Math.abs(SPOTS[id] - wx) < 26 && inp.my > 40 && inp.my < 200);
+            if (hit) {
+                if (Math.abs(SPOTS[hit] - this.px) < 22) this.use(hit);
+                else {
+                    this.target = SPOTS[hit] + (this.px < SPOTS[hit] ? -14 : 14);
+                    this.pendingUse = hit;
+                }
+            } else if (inp.my > 150) {
+                this.target = clamp(wx, 16, WORLD_W - 30);
+                this.pendingUse = null;
+            }
+        }
+    }
+    nearest() {
+        let best = null;
+        let bd = 24;
+        for (const id of Object.keys(SPOTS)){
+            const d = Math.abs(SPOTS[id] - this.px);
+            if (d < bd) {
+                bd = d;
+                best = id;
+            }
+        }
+        return best;
+    }
+    draw(g) {
+        const game = this.game;
+        const t = this.t;
+        const r = game.run;
+        this.bd.draw(g, t, this.cam, game);
+        const nw = this.newest();
+        if (nw) {
+            const x = Math.round(SPOTS[nw] - this.cam);
+            const y = 22 + Math.round(Math.sin(t * 5) * 2);
+            g.panel(x - 14, y, 28, 11, P.amber3, P.amber4, P.amber4);
+            g.text('NEW', x, y + 2, P.ink0, {
+                align: 'center'
+            });
+            g.rect(x - 1, y + 11, 3, 2, P.amber3);
+            if (Math.random() < 0.15) game.burst(x + (Math.random() - 0.5) * 50, 44, 1, [
+                P.amber4,
+                P.bone
+            ], 0.6, 0.02);
+        }
+        const wx = game.input.mx + this.cam;
+        if (!this.menu && game.input.my > 40 && game.input.my < 200) for (const id of Object.keys(SPOTS)){
+            if (Math.abs(SPOTS[id] - wx) >= 26) continue;
+            game.cursor = 'pointer';
+            const x = Math.round(SPOTS[id] - this.cam);
+            g.text('▼', x, 66 + Math.round(Math.sin(t * 6)), P.amber4, {
+                align: 'center'
+            });
+            const locked = isTable(id) && !unlocked(r, id);
+            const tip = locked ? `${gameSpec(id).name}: CLOSED UNTIL NIGHT ${gameSpec(id).night}. ${SPOT_TIPS[id]}` : SPOT_TIPS[id];
+            game.tip(`spot-${id}`, x - 26, 40, 52, 160, tip);
+        }
+        const sx = Math.round(this.px - this.cam);
+        g.alpha(0.35, ()=>g.rect(sx - 6, FEET, 13, 2, P.ink0));
+        drawWalker(g, sx, FEET, t, this.walking, this.face, P.amber3);
+        const near = this.nearest();
+        if (near && !this.menu) {
+            const label = this.label(near);
+            const w = measure(label) + 22;
+            const x = clamp(Math.round(SPOTS[near] - this.cam - w / 2), 2, W - w - 2);
+            const y = 202 + Math.round(Math.sin(t * 4));
+            g.panel(x, y, w, 13, P.ink0, P.amber2, P.amber1);
+            g.rect(x + 3, y + 2, 9, 9, P.amber3);
+            g.text('E', x + 7, y + 3, P.ink0, {
+                align: 'center'
+            });
+            g.text(label, x + 15, y + 3, P.amber4);
+        }
+        if (this.barks) {
+            const bx = SPOTS[this.barks.spot] - this.cam;
+            const by = this.barks.spot === 'pawn' ? 118 : this.barks.spot === 'door' ? 160 : 138;
+            g.alpha(clamp(this.barks.t * 3, 0, 1), ()=>bubble(g, bx + (this.barks.spot === 'door' ? 24 : 0), by, this.barks.text, 150));
+        }
+        const mw = 120;
+        const mx = W - mw - 6;
+        g.rect(mx, 18, mw, 5, P.ink0);
+        for (const id of Object.keys(SPOTS)){
+            const c = isTable(id) ? unlocked(r, id) ? id === nw ? P.amber4 : P.amber2 : P.ink3 : id === 'door' ? P.red3 : P.fog;
+            g.rect(mx + SPOTS[id] / WORLD_W * mw, 19, 2, 3, c);
+        }
+        g.rect(mx + this.px / WORLD_W * mw - 1, 17, 3, 7, P.bone);
+        game.tip('minimap', mx, 16, mw, 9, 'MAP OF THE FLOOR. GOLD MARKS ARE OPEN TABLES, GREY ONES ARE CLOSED. THE RED MARK IS VANE.');
+        if (this.menu === 'shop') this.drawShop(g);
+        if (this.menu === 'pawn') this.drawPawn(g);
+        if (this.nightCard > 0) this.drawNightCard(g);
+    }
+    drawNightCard(g) {
+        const r = this.game.run;
+        const life = 4.2;
+        const k = clamp(this.nightCard, 0, 1) * clamp((life - this.nightCard) * 4, 0, 1);
+        const fresh = GAMES.filter((x)=>x.night === r.night);
+        g.alpha(k, ()=>{
+            g.rect(0, 52, W, 112, P.ink0);
+            g.dither(0, 46, W, 6, P.ink0, 8);
+            g.dither(0, 164, W, 6, P.ink0, 8);
+            g.text(`NIGHT ${r.night}`, W / 2, 60, P.amber3, {
+                scale: 3,
+                align: 'center',
+                shadow: P.amber0
+            });
+            const vig = r.vigDue;
+            const sub = r.night >= r.maxNights ? `FINAL NIGHT · THE FULL ${money(r.debt)} IS DUE AT DAWN` : `${r.handsPerNight} HANDS · ${money(vig)} VIG DUE AT DAWN`;
+            g.text(sub, W / 2, 86, P.bone, {
+                align: 'center'
+            });
+            const flash = Math.floor(this.t * 6) % 2 === 0;
+            const head = r.night === 1 ? 'TONIGHT THE TABLES ARE OPEN' : 'NEW TABLE UNLOCKED!';
+            g.text(head, W / 2, 104, flash || r.night === 1 ? P.amber4 : P.amber2, {
+                align: 'center'
+            });
+            const names = fresh.map((f)=>f.name).join('  +  ');
+            const nw = measure(names, 2) + 20;
+            g.rect(W / 2 - nw / 2, 114, nw, 20, P.red1);
+            g.frame(W / 2 - nw / 2, 114, nw, 20, P.amber3);
+            g.text(names, W / 2, 117, P.bone, {
+                scale: 2,
+                align: 'center',
+                shadow: P.red0
+            });
+            const blurb = r.night === 1 ? 'ONE NEW TABLE OPENS EVERY NIGHT.' : fresh[0]?.blurb ?? '';
+            g.text(blurb, W / 2, 142, P.fog, {
+                align: 'center',
+                size: 'sm'
+            });
+            g.text(`${GAMES.filter((x)=>x.night <= r.night).length} OF 6 TABLES OPEN`, W / 2, 152, P.slate, {
+                align: 'center',
+                size: 'sm'
+            });
+        });
+        if (k > 0.5 && Math.random() < 0.5) this.game.burst(W / 2 + (Math.random() - 0.5) * 160, 124, 1, [
+            P.amber4,
+            P.amber3
+        ], 1, 0.04);
+    }
+    menuFrame(g, who, title, quote) {
+        g.alpha(0.7, ()=>g.rect(0, 15, W, H - 15, P.ink0));
+        const x = 30;
+        const y = 22;
+        const w = W - 60;
+        const h = 186;
+        g.panel(x, y, w, h, P.ink1, P.amber1, P.ink3);
+        g.sprite(portrait(who, this.t), x + 6, y + 6);
+        g.text(title, x + 62, y + 9, P.amber3);
+        wrap(quote, w - 124, 'sm').forEach((l, i)=>g.text(l, x + 62, y + 22 + i * 7, P.pale, {
+                size: 'sm'
+            }));
+        if (this.game.button('close', x + w - 52, y + 6, 46, 13, 'CLOSE', {
+            key: 'escape',
+            cap: 'ESC'
+        })) {
+            this.menu = null;
+            audio.back();
+        }
+        return {
+            x,
+            y,
+            w
+        };
+    }
+    drawShop(g) {
+        const game = this.game;
+        const r = game.run;
+        const { x, y, w } = this.menuFrame(g, 'sal', "SAL'S BACK SHELF", 'CHARMS FOR THE DESPERATE. ONE USE EACH. VANE NEVER CHECKS SLEEVES... MOSTLY.');
+        CHARMS.forEach((c, i)=>{
+            const ry = y + 60 + i * 30;
+            g.rect(x + 6, ry, w - 12, 27, i % 2 ? P.ink1 : P.ink2);
+            g.sprite(icon(c.id), x + 12, ry + 9);
+            g.text(c.name, x + 26, ry + 4, P.bone);
+            g.text(c.where, x + 26 + measure(c.name) + 6, ry + 4, P.slate);
+            g.text(c.desc, x + 26, ry + 16, P.fog, {
+                size: 'sm'
+            });
+            const owned = r.charms[c.id];
+            if (owned) g.text(`X${owned}`, x + w - 92, ry + 10, P.amber3, {
+                align: 'right'
+            });
+            game.tip(`charm-${c.id}`, x + 6, ry, w - 100, 27, `${c.name}: ${c.desc} WORKS AT ${c.where}.`);
+            if (game.button(`buy${c.id}`, x + w - 84, ry + 7, 72, 14, money(c.cost), {
+                key: String(i + 1),
+                tone: 'gold',
+                disabled: r.cash < c.cost,
+                tip: `BUY FOR ${money(c.cost)}. PRESS ${i + 1}.`
+            })) {
+                game.change('buyCharm', c.id);
+                audio.sparkle();
+                audio.chip();
+                game.say(`${c.name} TUCKED AWAY`);
+            }
+        });
+    }
+    drawPawn(g) {
+        const game = this.game;
+        const r = game.run;
+        const { x, y, w } = this.menuFrame(g, 'isaac', "ISAAC'S CAGE", 'I GIVE CASH FOR THE THINGS YOU SWORE YOU WOULD NEVER SELL. NO REFUNDS, FRIEND.');
+        r.heirlooms.forEach((h, i)=>{
+            const ry = y + 62 + i * 38;
+            g.rect(x + 6, ry, w - 12, 34, h.pawned ? P.ink1 : P.ink2);
+            g.alpha(h.pawned ? 0.35 : 1, ()=>{
+                g.sprite(icon(h.id), x + 12, ry + 12);
+                g.text(h.name, x + 26, ry + 7, P.bone);
+                g.text(h.line, x + 26, ry + 19, P.fog, {
+                    size: 'sm'
+                });
+            });
+            game.tip(`heir-${h.id}`, x + 6, ry, w - 100, 34, h.pawned ? `${h.name}: ALREADY SOLD. ISAAC DOES NOT GIVE REFUNDS.` : `${h.name}: WORTH ${money(h.value)} TO ISAAC. ONCE IT IS GONE, IT IS GONE.`);
+            if (h.pawned) g.text('SOLD', x + w - 48, ry + 13, P.red3, {
+                align: 'center'
+            });
+            else if (game.button(`pawn${h.id}`, x + w - 84, ry + 10, 72, 14, `+${money(h.value)}`, {
+                key: String(i + 1),
+                tone: 'green'
+            })) {
+                game.change('pawn', h.id);
+                audio.stamp();
+                audio.coins(8);
+                game.say(`${h.name} IS GONE. +${money(h.value)}`);
+            }
+        });
+    }
+}

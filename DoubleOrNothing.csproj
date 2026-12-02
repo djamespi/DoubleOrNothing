@@ -5,10 +5,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
-    <DefaultItemExcludes>$(DefaultItemExcludes);node_modules/**;.npm-cache/**;wwwroot/css/tailwind.css</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Client/**;node_modules/**;.npm-cache/**;wwwroot/css/tailwind.css</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="Client/DoubleOrNothing.Client.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.15" />
     <Content Include="wwwroot/css/tailwind.css" />
   </ItemGroup>
 

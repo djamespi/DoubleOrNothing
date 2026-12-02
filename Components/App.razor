@@ -7,15 +7,13 @@
     <base href="/" />
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["css/tailwind.css"]" />
-    <link rel="stylesheet" href="@Assets["app.css"]" />
     <link rel="stylesheet" href="@Assets["DoubleOrNothing.styles.css"]" />
     <ImportMap />
-    <HeadOutlet @rendermode="InteractiveServer" />
+    <HeadOutlet />
 </head>
 
 <body>
-    <Routes @rendermode="InteractiveServer" />
-    <ReconnectModal />
+    <Routes />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 
