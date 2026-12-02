@@ -54,8 +54,10 @@ export class TitleScene {
     }
     draw(g) {
         const t = this.t;
-        this.street.draw(g, t);
-        drawWalker(g, 140, 166, t, false, 1);
+        g.closeup(artwork=>{
+            this.street.draw(artwork, t);
+            drawWalker(artwork, 140, 166, t, false, 1);
+        });
         const y = 22 + Math.round(Math.sin(t * 1.4) * 1);
         g.glow(W / 2, y + 12, 90, P.red2, 0.05, 3);
         g.text('Double Or', W / 2, y - 11, P.amber3, {

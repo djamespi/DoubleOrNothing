@@ -1,12 +1,15 @@
 import { audio } from "./engine/audio.js";
-import { Gfx } from "./engine/gfx.js";
+import { Gfx, H, W } from "./engine/gfx.js";
 import { GameRules } from "./dotnet-game-rules.js";
 import { configure } from "./presentation/game-catalog.js";
 
 const sessions = new WeakMap();
+const PIXEL_RATIO = 2;
 
 export async function start(canvas, session) {
     stop(canvas);
+    canvas.width = W * PIXEL_RATIO;
+    canvas.height = H * PIXEL_RATIO;
     const context = canvas.getContext("2d");
     if (!context) {
         throw new Error("Canvas 2D is unavailable.");
@@ -18,7 +21,7 @@ export async function start(canvas, session) {
         import("./presentation/game-loop.js"),
         import("./presentation/scenes/title.js")
     ]);
-    const game = new Game(new Gfx(context), rules, current => new TitleScene(current));
+    const game = new Game(new Gfx(context, PIXEL_RATIO), rules, current => new TitleScene(current));
     game.input.onFirstGesture = () => audio.init();
     const detach = game.input.attach(canvas);
     let frame;

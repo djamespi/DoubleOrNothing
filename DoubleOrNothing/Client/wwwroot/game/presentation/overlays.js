@@ -67,10 +67,13 @@ export class Tutorial {
             g.frame(x - 2, y - 2, w + 4, h + 4, pulse);
         }
         const low = s.rect ? s.rect[1] + s.rect[3] / 2 > H / 2 : true;
-        const pw = 322;
         const textInset = this.who ? 58 : 8;
-        const lines = wrap(s.text, pw - textInset - 8);
-        const ph = Math.max(56, 30 + lines.length * BODY_LINE_HEIGHT);
+        const lines = wrap(s.text, 304 - textInset - 8);
+        const count = `${this.i + 1}/${this.steps.length}`;
+        const hint = this.i + 1 < this.steps.length ? 'Click · Next    ESC · Skip' : 'Click · Got it';
+        const textW = Math.max(measure(s.title) + measure(count, 1, 'sm') + 12, measure(hint), ...lines.map(line=>measure(line)));
+        const pw = textInset + textW + 8;
+        const ph = Math.max(this.who ? 56 : 0, 29 + lines.length * BODY_LINE_HEIGHT);
         const px = Math.round(W / 2 - pw / 2);
         const py = low && s.rect ? 22 : H - ph - 8;
         g.alpha(k, ()=>{
@@ -82,11 +85,10 @@ export class Tutorial {
             }
             g.text(s.title, tx, py + 6, P.amber3);
             lines.forEach((line, i)=>g.text(line, tx, py + 17 + i * BODY_LINE_HEIGHT, P.bone));
-            g.text(`${this.i + 1}/${this.steps.length}`, px + pw - 6, py + 6, P.slate, {
+            g.text(count, px + pw - 6, py + 6, P.slate, {
                 align: 'right',
                 size: 'sm'
             });
-            const hint = this.i + 1 < this.steps.length ? 'Click · Next    ESC · Skip' : 'Click · Got it';
             if (Math.sin(game.t * 5) > -0.4) g.text(hint, px + pw - 6, py + ph - 11, P.amber4, {
                 align: 'right'
             });
@@ -161,13 +163,15 @@ export class Dialogue {
         if (this.done) return;
         const l = this.line;
         const hasP = !!l.who && l.who !== 'you';
-        const x = 8;
-        const w = W - 16;
         const textInset = hasP ? 58 : 10;
-        const tx = x + textInset;
         const textTop = l.who ? 16 : 9;
-        const lines = wrap(l.text, w - textInset - 14);
-        const h = Math.max(46, textTop + lines.length * BODY_LINE_HEIGHT + 5);
+        const speaker = l.who ? NAMES[l.who] : '';
+        const lines = wrap(l.text, 330 - textInset - 14);
+        const textW = Math.max(measure(speaker), ...lines.map(line=>measure(line)));
+        const w = Math.max(116, textInset + textW + 14);
+        const x = Math.floor((W - w) / 2);
+        const tx = x + textInset;
+        const h = Math.max(hasP ? 46 : 0, textTop + lines.length * BODY_LINE_HEIGHT + 5);
         const py = y ?? H - h - 6;
         g.panel(x, py, w, h, P.ink0, P.ink3, P.ink2);
         if (hasP) {
@@ -179,7 +183,7 @@ export class Dialogue {
             g.ctx.restore();
         }
         if (l.who) {
-            g.text(NAMES[l.who], tx, py + 5, l.who === 'you' ? P.pale : P.amber3);
+            g.text(speaker, tx, py + 5, l.who === 'you' ? P.pale : P.amber3);
         }
         let remaining = this.shown;
         for (const [i, line] of lines.entries()) {

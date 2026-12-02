@@ -103,7 +103,7 @@ export class OfficeScene {
         const r = game.run;
         const t = this.t;
         const angry = this.mode === 'dawn' && r.cash < r.vigDue;
-        this.office.draw(g, t, angry ? 'angry' : 'calm');
+        g.closeup(artwork=>this.office.draw(artwork, t, angry ? 'angry' : 'calm'));
         if (angry) g.alpha(0.12 + Math.sin(t * 3) * 0.04, ()=>g.rect(0, 15, W, 200, P.red1));
         this.drawLedger(g);
         if (!this.dlg.done) {
