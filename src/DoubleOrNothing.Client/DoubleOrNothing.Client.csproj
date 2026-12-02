@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
+    <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
+    <TailwindRoot>$(MSBuildProjectDirectory)/../..</TailwindRoot>
+    <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot/css/tailwind.css</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DoubleOrNothing.Game/DoubleOrNothing.Game.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
+    <Content Include="wwwroot/css/tailwind.css" />
+  </ItemGroup>
+
+  <Target Name="BuildTailwind" BeforeTargets="ResolveProjectStaticWebAssets"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('$(TailwindRoot)/node_modules/@tailwindcss/cli/package.json')"
+           Text="Tailwind dependencies are missing. Run npm ci from the repository root." />
+    <Exec Command="npm run build:css" WorkingDirectory="$(TailwindRoot)" />
+    <ItemGroup>
+      <FileWrites Include="wwwroot/css/tailwind.css" />
+    </ItemGroup>
+  </Target>
+</Project>
