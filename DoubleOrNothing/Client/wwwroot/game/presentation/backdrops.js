@@ -64,14 +64,14 @@ export class Street {
     boltT = 0;
     nextBolt = 4 + Math.random() * 5;
     bolt = [];
-    constructor(dawn = false){
+    constructor(dawn = false, { weather = !dawn } = {}){
         this.dawn = dawn;
         this.bg = buildStreet(dawn);
-        this.rain = dawn ? null : new Rain(170, 162, 214);
+        this.rain = weather ? new Rain(170, 162, 214) : null;
     }
     update(dt, game) {
         this.rain?.update(dt);
-        if (!this.dawn) {
+        if (!this.dawn && this.rain) {
             this.nextBolt -= dt;
             this.boltT = Math.max(0, this.boltT - dt);
             if (this.nextBolt <= 0) {

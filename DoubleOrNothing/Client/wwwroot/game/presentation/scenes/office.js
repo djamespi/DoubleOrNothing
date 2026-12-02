@@ -96,7 +96,7 @@ export class OfficeScene {
         if (this.game.run.ending === 'free') this.win();
     }
     win() {
-        this.stamp('PAID IN FULL', ()=>this.game.go(()=>new EndingScene(this.game)));
+        this.game.go(()=>new EndingScene(this.game));
     }
     draw(g) {
         const game = this.game;
