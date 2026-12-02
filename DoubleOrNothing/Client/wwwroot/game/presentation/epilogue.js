@@ -122,7 +122,6 @@ export class Epilogue {
     index = 0;
     cueIndex = 0;
     time = 0;
-    backdropTime = 0;
     done = false;
 
     constructor(game, win) {
@@ -138,15 +137,8 @@ export class Epilogue {
     }
     finish() {
         this.done = true;
-        audio.music(this.win ? 'dawn' : 'ruin');
-        audio.rain(this.win ? 0 : 0.72, false);
     }
     update(dt) {
-        if (this.done) {
-            this.backdropTime += dt;
-            if (!this.win) this.art.update('street', dt);
-            return;
-        }
         let remaining = dt;
         while (remaining > 0 && !this.done) {
             const shot = this.shots[this.index];
@@ -168,10 +160,7 @@ export class Epilogue {
         }
     }
     draw(g, skipHover, skipPressed) {
-        if (this.done) {
-            this.art.drawStreet(g, STREET_DURATION + this.backdropTime, STREET_DURATION);
-            return;
-        }
+        if (this.done) return;
         const shot = this.shots[this.index];
         shot.draw(this.art, g, this.time);
         const out = shot.id === 'street' ? 1 : 1 - progress(this.time, shot.duration - 0.24, shot.duration);
