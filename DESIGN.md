@@ -46,7 +46,7 @@ Isaac buys Father's Watch ($200), Wedding Band ($350), and Coupe Keys ($500). Ea
 
 ## Art, sound, and persistence
 
-Dialogue, tutorials, tooltips, and controls use sentence case. Scene titles, signs, and result headlines use capitals.
+Dialogue, tutorials, tooltips, and controls use sentence case. Scene titles, signs, and result headlines use capitals. Dialogue, tooltips, and other explanatory text use the 7-pixel font with extra line spacing for descenders.
 
 The game uses a 384 × 216 pixel canvas scaled to fit the window at 16:9. The UI uses a restrained noir palette and a hand-drawn bitmap font with uppercase and lowercase at both its 7-pixel and 5-pixel sizes. Amber marks light and chips, red marks debt and danger, and green and teal appear on felt and account controls. Backgrounds, portraits, card faces, dice, slot symbols, rain, and effects are drawn in code. Web Audio synthesizes the chip-jazz soundtrack, rain, voices, and game sounds after a user gesture.
 

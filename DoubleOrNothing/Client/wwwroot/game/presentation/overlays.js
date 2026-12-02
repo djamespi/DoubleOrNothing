@@ -1,5 +1,5 @@
 import { audio } from '../engine/audio.js';
-import { measure, wrap } from '../engine/font.js';
+import { BODY_LINE_HEIGHT, measure, wrap } from '../engine/font.js';
 import { H, W, clamp } from '../engine/gfx.js';
 import { P } from '../engine/palette.js';
 import { portrait } from './art.js';
@@ -67,30 +67,28 @@ export class Tutorial {
             g.frame(x - 2, y - 2, w + 4, h + 4, pulse);
         }
         const low = s.rect ? s.rect[1] + s.rect[3] / 2 > H / 2 : true;
-        const pw = 300;
-        const ph = 56;
+        const pw = 322;
+        const textInset = this.who ? 58 : 8;
+        const lines = wrap(s.text, pw - textInset - 8);
+        const ph = Math.max(56, 30 + lines.length * BODY_LINE_HEIGHT);
         const px = Math.round(W / 2 - pw / 2);
         const py = low && s.rect ? 22 : H - ph - 8;
         g.alpha(k, ()=>{
             g.rect(px + 2, py + 2, pw, ph, P.ink0);
             g.panel(px, py, pw, ph, P.ink1, P.amber2, P.ink3);
-            let tx = px + 8;
+            const tx = px + textInset;
             if (this.who) {
                 g.sprite(portrait(this.who, game.t), px + 4, py + 4);
-                tx = px + 58;
             }
             g.text(s.title, tx, py + 6, P.amber3);
-            wrap(s.text, pw - (tx - px) - 8, 'sm').slice(0, 5).forEach((l, i)=>g.text(l, tx, py + 17 + i * 7, P.bone, {
-                    size: 'sm'
-                }));
+            lines.forEach((line, i)=>g.text(line, tx, py + 17 + i * BODY_LINE_HEIGHT, P.bone));
             g.text(`${this.i + 1}/${this.steps.length}`, px + pw - 6, py + 6, P.slate, {
                 align: 'right',
                 size: 'sm'
             });
             const hint = this.i + 1 < this.steps.length ? 'Click · Next    ESC · Skip' : 'Click · Got it';
-            if (Math.sin(game.t * 5) > -0.4) g.text(hint, px + pw - 6, py + ph - 9, P.amber4, {
-                align: 'right',
-                size: 'sm'
+            if (Math.sin(game.t * 5) > -0.4) g.text(hint, px + pw - 6, py + ph - 11, P.amber4, {
+                align: 'right'
             });
         });
     }
@@ -159,49 +157,53 @@ export class Dialogue {
             }
         }
     }
-    draw(g, t, y = H - 52) {
+    draw(g, t, y) {
         if (this.done) return;
         const l = this.line;
         const hasP = !!l.who && l.who !== 'you';
         const x = 8;
         const w = W - 16;
-        g.panel(x, y, w, 46, P.ink0, P.ink3, P.ink2);
-        let tx = x + 10;
+        const textInset = hasP ? 58 : 10;
+        const tx = x + textInset;
+        const textTop = l.who ? 16 : 9;
+        const lines = wrap(l.text, w - textInset - 14);
+        const h = Math.max(46, textTop + lines.length * BODY_LINE_HEIGHT + 5);
+        const py = y ?? H - h - 6;
+        g.panel(x, py, w, h, P.ink0, P.ink3, P.ink2);
         if (hasP) {
             g.ctx.save();
             g.ctx.beginPath();
-            g.ctx.rect(x + 3, y + 2, 48, 42);
+            g.ctx.rect(x + 3, py + 2, 48, 42);
             g.ctx.clip();
-            g.sprite(portrait(l.who, t), x + 3, y + 1);
+            g.sprite(portrait(l.who, t), x + 3, py + 1);
             g.ctx.restore();
-            tx = x + 58;
         }
         if (l.who) {
-            g.text(NAMES[l.who], tx, y + 5, l.who === 'you' ? P.pale : P.amber3);
+            g.text(NAMES[l.who], tx, py + 5, l.who === 'you' ? P.pale : P.amber3);
         }
-        const lines = wrap(l.text.slice(0, this.shown), w - (tx - x) - 14, 'sm');
-        lines.slice(0, 4).forEach((ln, i)=>g.text(ln, tx, y + (l.who ? 16 : 9) + i * 7, P.bone, {
-                size: 'sm'
-            }));
+        let remaining = this.shown;
+        for (const [i, line] of lines.entries()) {
+            if (remaining <= 0) break;
+            g.text(line.slice(0, remaining), tx, py + textTop + i * BODY_LINE_HEIGHT, P.bone);
+            remaining -= line.length + 1;
+        }
         if (!this.typing && Math.sin(t * 8) > -0.3) {
-            g.text('↓', x + w - 10, y + 37, P.amber3, {
+            g.text('↓', x + w - 10, py + h - 9, P.amber3, {
                 size: 'sm'
             });
         }
     }
 }
 export function bubble(g, x, y, text, maxW = 140, c = P.bone) {
-    const lines = wrap(text, maxW, 'sm');
-    const w = Math.max(...lines.map((l)=>measure(l, 1, 'sm'))) + 10;
-    const h = lines.length * 7 + 6;
+    const lines = wrap(text, maxW);
+    const w = Math.max(...lines.map((line)=>measure(line))) + 10;
+    const h = lines.length * BODY_LINE_HEIGHT + 6;
     const bx = Math.round(clamp(x - w / 2, 4, W - w - 4));
-    const by = Math.round(y - h - 4);
+    const by = Math.round(Math.max(16, y - h - 4));
     g.panel(bx, by, w, h, P.bone, P.bone, P.bone);
     g.rect(Math.round(clamp(x, bx + 4, bx + w - 6)), by + h, 3, 2, P.bone);
     g.px(Math.round(clamp(x, bx + 4, bx + w - 6)) + 1, by + h + 2, P.bone);
-    lines.forEach((l, i)=>g.text(l, bx + 5, by + 4 + i * 7, c === P.bone ? P.ink1 : c, {
-            size: 'sm'
-        }));
+    lines.forEach((line, i)=>g.text(line, bx + 5, by + 4 + i * BODY_LINE_HEIGHT, c === P.bone ? P.ink1 : c));
 }
 export function banner(g, t, title, sub, color) {
     const k = clamp(t * 5, 0, 1);

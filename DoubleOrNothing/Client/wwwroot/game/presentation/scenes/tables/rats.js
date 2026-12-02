@@ -299,12 +299,11 @@ export class RatsScene {
         });
         const caption = this.callT > 0 ? this.call : this.quip.t > 0 ? `Otto: ${this.quip.text}` : '';
         if (caption) {
-            const cw = Math.min(290, measure(caption, 1, 'sm') + 14);
-            const ccx = Math.round(clamp(W / 2 + 44, 90 + cw / 2, W - cw / 2 - 2));
-            g.panel(ccx - cw / 2, 158, cw, 13, P.ink0, this.callT > 0 ? P.amber2 : P.ink3, P.ink2);
+            const cw = measure(caption) + 14;
+            const ccx = Math.round(clamp(W / 2 + 44, 4 + cw / 2, W - cw / 2 - 2));
+            g.panel(ccx - cw / 2, 158, cw, 15, P.ink0, this.callT > 0 ? P.amber2 : P.ink3, P.ink2);
             g.text(caption, ccx, 162, this.callT > 0 ? P.amber4 : P.pale, {
-                align: 'center',
-                size: 'sm'
+                align: 'center'
             });
         }
         if (this.phase === 'bet') {

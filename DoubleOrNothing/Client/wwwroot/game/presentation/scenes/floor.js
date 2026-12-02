@@ -1,5 +1,5 @@
 import { audio } from '../../engine/audio.js';
-import { measure, wrap } from '../../engine/font.js';
+import { BODY_LINE_HEIGHT, measure, wrap } from '../../engine/font.js';
 import { H, W, clamp } from '../../engine/gfx.js';
 import { P } from '../../engine/palette.js';
 import { icon, portrait } from '../art.js';
@@ -438,12 +438,10 @@ export class FloorScene {
             });
             const blurb = r.night === 1 ? 'One new table opens every night.' : fresh[0]?.blurb ?? '';
             g.text(blurb, W / 2, 142, P.fog, {
-                align: 'center',
-                size: 'sm'
+                align: 'center'
             });
             g.text(`${GAMES.filter((x)=>x.night <= r.night).length} of 6 tables open`, W / 2, 152, P.slate, {
-                align: 'center',
-                size: 'sm'
+                align: 'center'
             });
         });
         if (k > 0.5 && Math.random() < 0.5) this.game.burst(W / 2 + (Math.random() - 0.5) * 160, 124, 1, [
@@ -460,9 +458,7 @@ export class FloorScene {
         g.panel(x, y, w, h, P.ink1, P.amber1, P.ink3);
         g.sprite(portrait(who, this.t), x + 6, y + 6);
         g.text(title, x + 62, y + 9, P.amber3);
-        wrap(quote, w - 124, 'sm').forEach((l, i)=>g.text(l, x + 62, y + 22 + i * 7, P.pale, {
-                size: 'sm'
-            }));
+        wrap(quote, w - 124).forEach((line, i)=>g.text(line, x + 62, y + 22 + i * BODY_LINE_HEIGHT, P.pale));
         if (this.game.button('close', x + w - 52, y + 6, 46, 13, 'Close', {
             key: 'escape',
             cap: 'ESC'
@@ -486,9 +482,7 @@ export class FloorScene {
             g.sprite(icon(c.id), x + 12, ry + 9);
             g.text(c.name, x + 26, ry + 4, P.bone);
             g.text(c.where, x + 26 + measure(c.name) + 6, ry + 4, P.slate);
-            g.text(c.desc, x + 26, ry + 16, P.fog, {
-                size: 'sm'
-            });
+            g.text(c.desc, x + 26, ry + 16, P.pale);
             const owned = r.charms[c.id];
             if (owned) g.text(`X${owned}`, x + w - 92, ry + 10, P.amber3, {
                 align: 'right'
@@ -517,9 +511,7 @@ export class FloorScene {
             g.alpha(h.pawned ? 0.35 : 1, ()=>{
                 g.sprite(icon(h.id), x + 12, ry + 12);
                 g.text(h.name, x + 26, ry + 7, P.bone);
-                g.text(h.line, x + 26, ry + 19, P.fog, {
-                    size: 'sm'
-                });
+                g.text(h.line, x + 26, ry + 19, P.pale);
             });
             game.tip(`heir-${h.id}`, x + 6, ry, w - 100, 34, h.pawned ? `${h.name}: Already sold. Isaac does not give refunds.` : `${h.name}: Worth ${money(h.value)} to Isaac. Once it is gone, it is gone.`);
             if (h.pawned) g.text('Sold', x + w - 48, ry + 13, P.red3, {

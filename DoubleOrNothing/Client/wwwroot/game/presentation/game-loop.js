@@ -1,5 +1,5 @@
 import { audio } from '../engine/audio.js';
-import { measure, wrap } from '../engine/font.js';
+import { BODY_LINE_HEIGHT, measure, wrap } from '../engine/font.js';
 import { H, W, clamp } from '../engine/gfx.js';
 import { Input } from '../engine/input.js';
 import { P } from '../engine/palette.js';
@@ -239,20 +239,20 @@ export class Game {
         }
         this.tipT += dt;
         if (this.tipT < 0.9) return;
-        const lines = wrap(c.text, 130, 'sm');
-        const w = Math.max(...lines.map((l)=>measure(l, 1, 'sm'))) + 10;
-        const h = lines.length * 7 + 7;
+        const lines = wrap(c.text, 176);
+        const w = Math.max(...lines.map((line)=>measure(line))) + 10;
+        const h = lines.length * BODY_LINE_HEIGHT + 7;
         let x = Math.round(this.input.mx + 8);
         let y = Math.round(this.input.my + 10);
         if (x + w > W - 2) x = Math.round(this.input.mx - w - 4);
         if (y + h > H - 2) y = Math.round(this.input.my - h - 6);
+        x = clamp(x, 2, W - w - 2);
+        y = clamp(y, 2, H - h - 2);
         const a = clamp((this.tipT - 0.9) * 6, 0, 1);
         g.alpha(a, ()=>{
             g.rect(x + 2, y + 2, w, h, P.ink0);
             g.panel(x, y, w, h, P.ink0, P.amber2, P.amber1);
-            lines.forEach((l, i)=>g.text(l, x + 5, y + 4 + i * 7, i === 0 ? P.amber4 : P.bone, {
-                    size: 'sm'
-                }));
+            lines.forEach((line, i)=>g.text(line, x + 5, y + 4 + i * BODY_LINE_HEIGHT, i === 0 ? P.amber4 : P.bone));
         });
     }
     tutorial(id, who, steps) {

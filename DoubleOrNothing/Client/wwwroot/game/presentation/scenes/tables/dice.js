@@ -342,7 +342,7 @@ export class DiceScene {
                 outline: P.ink0
             });
         }
-        if (this.quip.t > 0) g.alpha(clamp(this.quip.t * 3, 0, 1), ()=>bubble(g, 225, 44, `Lucky: ${this.quip.text}`, 200));
+        if (this.quip.t > 0) g.alpha(clamp(this.quip.t * 3, 0, 1), ()=>bubble(g, 225, 44, `Lucky: ${this.quip.text}`, 220));
         if (this.phase === 'bet' || this.phase === 'decide') {
             if (game.button('fever', 290, 152, 82, 13, this.fever ? 'Fever on' : 'Fever off', {
                 key: 'f',
