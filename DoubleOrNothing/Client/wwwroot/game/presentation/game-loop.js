@@ -4,34 +4,9 @@ import { H, W, clamp } from '../engine/gfx.js';
 import { Input } from '../engine/input.js';
 import { P } from '../engine/palette.js';
 import { icon } from './art.js';
+import { drawButton } from './button-view.js';
 import { money } from './game-catalog.js';
 import { Tutorial, seenTutorial } from './overlays.js';
-const TONES = {
-    gold: {
-        body: P.amber2,
-        hi: P.amber3,
-        lo: P.amber0,
-        text: P.ink0
-    },
-    red: {
-        body: P.red2,
-        hi: P.red3,
-        lo: P.red0,
-        text: P.bone
-    },
-    green: {
-        body: P.green2,
-        hi: P.green3,
-        lo: P.green0,
-        text: P.bone
-    },
-    dark: {
-        body: P.ink2,
-        hi: P.ink3,
-        lo: P.ink0,
-        text: P.pale
-    }
-};
 export class Game {
     g;
     input = new Input();
@@ -307,10 +282,7 @@ export class Game {
         this.tip('hud-music', W - 14, 0, 14, 14, 'Toggle the music. You can also press M.');
     }
     button(id, x, y, w, h, label, o = {}) {
-        const g = this.g;
         const inp = this.input;
-        const tone = TONES[o.tone ?? 'dark'];
-        if (o.tip) this.tip(id, x, y, w, h, o.tip);
         const hover = !o.disabled && !this.tut && inp.over(x, y, w, h);
         if (hover) {
             this.cursor = 'pointer';
@@ -320,32 +292,8 @@ export class Game {
                 audio.hover();
             }
         }
-        const press = hover && inp.down;
-        const oy = press ? 1 : 0;
-        const body = o.disabled ? P.ink2 : hover ? tone.hi : tone.body;
-        const text = o.disabled ? P.slate : tone.text;
-        g.rect(x + 1, y + h - 1, w - 2, 2, o.disabled ? P.ink1 : tone.lo);
-        g.rect(x + 1, y + oy, w - 2, h - 1, body);
-        g.rect(x, y + 1 + oy, w, h - 3, body);
-        g.rect(x + 1, y + oy, w - 2, 1, o.disabled ? P.ink3 : hover ? P.bone : tone.hi);
-        if (o.pulse && !o.disabled) {
-            const a = 0.35 + Math.sin(this.t * 6) * 0.25;
-            g.alpha(a, ()=>g.frame(x - 2, y - 2 + oy, w + 4, h + 3, tone.hi));
-        }
-        const lw = measure(label) + (o.key ? 11 : 0);
-        let lx = Math.round(x + w / 2 - lw / 2);
-        const ly = Math.round(y + (h - 1) / 2 - 3) + oy;
-        if (o.key) {
-            const kc = (o.cap ?? (o.key.length > 1 ? o.key.slice(0, 3) : o.key)).toUpperCase();
-            const kw = Math.max(7, measure(kc) + 4);
-            lx += kw - 7;
-            g.rect(lx - (kw - 7), ly - 1, kw, 9, o.disabled ? P.ink1 : P.ink0);
-            g.text(kc, lx - (kw - 7) + Math.floor(kw / 2), ly, o.disabled ? P.slate : P.bone, {
-                align: 'center'
-            });
-            lx += 11;
-        }
-        g.text(label, lx, ly, text);
+        const shortened = drawButton(this.g, x, y, w, h, label, { ...o, hover, pressed: hover && inp.down, t: this.t });
+        if (o.tip || shortened) this.tip(id, x, y, w, h, shortened ? label : o.tip);
         if (o.disabled || this.transDir !== 0) return false;
         const clicked = hover && inp.pressed || !!o.key && inp.key(o.key.toLowerCase());
         if (clicked) inp.consume();

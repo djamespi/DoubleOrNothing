@@ -1,7 +1,7 @@
 import { audio } from '../../../engine/audio.js';
+import { SM_H, measure } from '../../../engine/font.js';
 import { W, clamp } from '../../../engine/gfx.js';
 import { P } from '../../../engine/palette.js';
-import { drawChip } from '../../art.js';
 import { BAR_Y, barBase, betRail, clampBet } from '../../bet-controls.js';
 import { banner, bubble } from '../../overlays.js';
 import { config, money } from '../../game-catalog.js';
@@ -343,13 +343,11 @@ export class RouletteScene {
             g.rect(x, y, w, h, hover ? P.ink3 : body);
             g.frame(x, y, w, h, P.green3);
             const label = n >= 0 ? String(n) : b.label;
-            g.text(label, x + w / 2 + (n >= 0 ? 0 : 0), y + Math.floor((h - 5) / 2), n >= 0 ? P.bone : P.pale, {
-                align: 'center',
-                size: 'sm'
-            });
+            const labelX = x + Math.floor((w - measure(label, 1, 'sm')) / 2);
+            const labelY = y + Math.floor((h - SM_H) / 2);
+            g.text(label, labelX, labelY, n >= 0 ? P.bone : P.pale, { size: 'sm' });
             if (sel) {
-                g.alpha(0.5 + Math.sin(t * 6) * 0.3, ()=>g.frame(x - 1, y - 1, w + 2, h + 2, P.amber4));
-                drawChip(g, x + w - 3, y + 3, 25, 3);
+                g.alpha(0.72 + Math.sin(t * 6) * 0.2, ()=>g.frame(x, y, w, h, P.amber4));
             }
             if (hover && game.input.pressed) {
                 game.input.consume();

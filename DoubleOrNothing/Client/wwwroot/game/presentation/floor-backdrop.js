@@ -231,7 +231,10 @@ export class FloorBackdrop {
         g.px(wcx, 155, P.amber4);
         for(let i = 0; i < 6; i++)g.rect(cx(rw + 2 + i * 6), 157, 5, 3, RED_NUMS.has(i + 1) ? P.red2 : P.ink0);
         const pw = SPOTS.pawn;
-        this.plaque(g, cx(pw), 42, 'PAWN · LOANS', P.amber3);
+        const pawnSignX = cx(pw);
+        g.glow(pawnSignX - 15, 45, 22, P.amber2, 0.12, 3);
+        g.glow(pawnSignX + 15, 45, 22, P.amber2, 0.12, 3);
+        this.plaque(g, pawnSignX, 42, 'PAWN · LOANS', P.amber4);
         for (const offset of [-14, 0, 14]) {
             const x = cx(pw + offset);
             g.rect(x, 52, 1, 6, P.amber1);

@@ -201,7 +201,9 @@ function parse(src) {
             ].map((c)=>c === '#'));
         m.set(ch, {
             w: rows[0].length,
-            rows
+            rows,
+            top: rows.findIndex(row=>row.some(Boolean)),
+            bottom: rows.findLastIndex(row=>row.some(Boolean)) + 1
         });
     }
     return m;
@@ -242,6 +244,17 @@ export function measure(text, scale = 1, size = 'md') {
     let w = 0;
     for (const ch of text)w += glyphFor(ch, size).w + 1;
     return Math.max(0, w - 1) * scale;
+}
+export function textInkBounds(text, size = 'md') {
+    let top = Infinity;
+    let bottom = 0;
+    for (const ch of text) {
+        const glyph = glyphFor(ch, size);
+        if (glyph.top < 0) continue;
+        top = Math.min(top, glyph.top);
+        bottom = Math.max(bottom, glyph.bottom);
+    }
+    return { top: bottom ? top : 0, height: bottom ? bottom - top : 0 };
 }
 export function glyphRows(ch) {
     return glyphFor(ch).rows;
