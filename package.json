@@ -2,7 +2,7 @@
   "name": "double-or-nothing",
   "private": true,
   "scripts": {
-    "build:css": "tailwindcss --input src/DoubleOrNothing.Client/Styles/tailwind.input.css --output src/DoubleOrNothing.Client/wwwroot/css/tailwind.css --minify",
+    "build:css": "tailwindcss --input DoubleOrNothing/Client/Styles/tailwind.input.css --output DoubleOrNothing/Client/wwwroot/css/tailwind.css --minify",
     "watch:css": "npm run build:css -- --watch"
   },
   "devDependencies": {

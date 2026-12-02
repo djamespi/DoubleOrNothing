@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>DoubleOrNothing.Client</AssemblyName>
+    <RootNamespace>DoubleOrNothing.Client</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
@@ -9,7 +11,7 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot/css/tailwind.css</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../DoubleOrNothing.Game/DoubleOrNothing.Game.csproj" />
+    <ProjectReference Include="../Game/Game.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
     <Content Include="wwwroot/css/tailwind.css" />
   </ItemGroup>

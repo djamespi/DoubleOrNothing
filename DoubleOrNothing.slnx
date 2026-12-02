@@ -1,5 +1,5 @@
 <Solution>
-  <Project Path="src/DoubleOrNothing.Web/DoubleOrNothing.Web.csproj" />
-  <Project Path="src/DoubleOrNothing.Client/DoubleOrNothing.Client.csproj" />
-  <Project Path="src/DoubleOrNothing.Game/DoubleOrNothing.Game.csproj" />
+  <Project Path="DoubleOrNothing/Web/Web.csproj" />
+  <Project Path="DoubleOrNothing/Client/Client.csproj" />
+  <Project Path="DoubleOrNothing/Game/Game.csproj" />
 </Solution>

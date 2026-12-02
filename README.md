@@ -17,20 +17,20 @@ From the repository root, install the dependencies and start the app.
 
 ```sh
 npm ci
-dotnet watch --project src/DoubleOrNothing.Web --launch-profile http
+dotnet watch --project DoubleOrNothing/Web --launch-profile http
 ```
 
 Open [http://localhost:5131](http://localhost:5131). For local HTTPS, run `dotnet dev-certs https --trust` and use the `https` launch profile at port 7172.
 
-The .NET build compiles Tailwind automatically. Run `npm run watch:css` in a second terminal while editing Tailwind classes. The source stylesheet is `src/DoubleOrNothing.Client/Styles/tailwind.input.css`.
+The .NET build compiles Tailwind automatically. Run `npm run watch:css` in a second terminal while editing Tailwind classes. The source stylesheet is `DoubleOrNothing/Client/Styles/tailwind.input.css`.
 
 ### Project structure
 
 | Path | Responsibility |
 | --- | --- |
-| `src/DoubleOrNothing.Web/` | ASP.NET Core hosting, routes, and site layout |
-| `src/DoubleOrNothing.Client/` | Blazor WebAssembly game view, JavaScript interop, styles, and browser assets |
-| `src/DoubleOrNothing.Game/` | C# game rules, run state, economy, and progression |
+| `DoubleOrNothing/Web/` | ASP.NET Core hosting, routes, and site layout |
+| `DoubleOrNothing/Client/` | Blazor WebAssembly game view, JavaScript interop, styles, and browser assets |
+| `DoubleOrNothing/Game/` | C# game rules, run state, economy, and progression |
 
 The web host loads the browser client, which calls the game rules library. The client keeps its canvas engine, shared artwork, and scenes under `wwwroot/game/`. Individual minigames live in `presentation/scenes/tables/` within that directory.
 
@@ -40,7 +40,7 @@ See [DESIGN.md](DESIGN.md) for the design and rules recovered from the Figma Mak
 
 ```sh
 dotnet build
-dotnet publish src/DoubleOrNothing.Web/DoubleOrNothing.Web.csproj -c Release
+dotnet publish DoubleOrNothing/Web/Web.csproj -c Release
 ```
 
 Both commands compile Tailwind after `npm ci`. The published app includes the generated CSS and runs without Node.js.
