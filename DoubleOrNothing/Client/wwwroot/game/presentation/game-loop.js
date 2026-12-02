@@ -336,7 +336,7 @@ export class Game {
         let lx = Math.round(x + w / 2 - lw / 2);
         const ly = Math.round(y + (h - 1) / 2 - 3) + oy;
         if (o.key) {
-            const kc = o.cap ?? (o.key.length > 1 ? o.key.slice(0, 3) : o.key);
+            const kc = (o.cap ?? (o.key.length > 1 ? o.key.slice(0, 3) : o.key)).toUpperCase();
             const kw = Math.max(7, measure(kc) + 4);
             lx += kw - 7;
             g.rect(lx - (kw - 7), ly - 1, kw, 9, o.disabled ? P.ink1 : P.ink0);

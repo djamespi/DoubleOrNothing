@@ -1,6 +1,6 @@
 # DoubleOrNothing
 
-The game's title screen reads **The Red Ledger**. This reference was reconstructed from the [Figma Make project](https://www.figma.com/make/ZgmnvM42MqRXyNEMZUv189/DoubleOrNothing) because its source export did not contain a `DESIGN.md`.
+The game's title screen reads **Double Or NOTHING**. This reference was reconstructed from the [Figma Make project](https://www.figma.com/make/ZgmnvM42MqRXyNEMZUv189/DoubleOrNothing) because its source export did not contain a `DESIGN.md`.
 
 ## Story and objective
 
