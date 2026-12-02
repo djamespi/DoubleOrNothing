@@ -14,11 +14,11 @@ const SHOTS = [
         lines: [
             {
                 who: null,
-                text: 'IT STARTED WITH ONE LOAN. JUST ENOUGH TO COVER THE RENT AND KEEP THE LIGHTS ON.'
+                text: 'It started with one loan. Just enough to cover the rent and keep the lights on.'
             },
             {
                 who: null,
-                text: 'THEN ONE MORE, TO PAY BACK THE FIRST. THEN THE INTEREST STARTED EATING THE INTEREST.'
+                text: 'Then one more, to pay back the first. Then the interest started eating the interest.'
             }
         ]
     },
@@ -27,11 +27,11 @@ const SHOTS = [
         lines: [
             {
                 who: null,
-                text: 'EVERY MONTH THE NUMBER GREW. FIVE HUNDRED. TWELVE HUNDRED. THREE THOUSAND.'
+                text: 'Every month the number grew. Five hundred. Twelve hundred. Three thousand.'
             },
             {
                 who: null,
-                text: 'BY WINTER I OWED THE SYNDICATE FIVE THOUSAND DOLLARS. I WAS DROWNING. NOBODY THROWS A ROPE IN THIS TOWN.'
+                text: 'By winter I owed the syndicate five thousand dollars. I was drowning. Nobody throws a rope in this town.'
             }
         ]
     },
@@ -42,11 +42,11 @@ const SHOTS = [
         lines: [
             {
                 who: null,
-                text: "TONIGHT, VANE'S BOYS FOUND ME ON 4TH STREET. THE RAIN HAD NOT STOPPED IN NINE DAYS."
+                text: "Tonight, Vane's boys found me on 4th Street. The rain had not stopped in nine days."
             },
             {
                 who: null,
-                text: 'THEY DID NOT ASK. THEY JUST WALKED ME DOWN THE STAIRS.'
+                text: 'They did not ask. They just walked me down the stairs.'
             }
         ]
     },
@@ -55,19 +55,19 @@ const SHOTS = [
         lines: [
             {
                 who: 'vane',
-                text: 'SIT DOWN. RELAX. DEAD MEN DO NOT PAY INTEREST, SO TONIGHT YOU ARE SAFE.'
+                text: 'Sit down. Relax. Dead men do not pay interest, so tonight you are safe.'
             },
             {
                 who: 'vane',
-                text: 'FIVE THOUSAND DOLLARS. I AM A REASONABLE MAN, SO I AM GOING TO GIVE YOU A CHANCE.'
+                text: 'Five thousand dollars. I am a reasonable man, so I am going to give you a chance.'
             },
             {
                 who: 'vane',
-                text: "HERE'S TWO HUNDRED FIFTY. SIX HANDS A NIGHT AT MY TABLES. MY VIG COMES DUE EVERY DAWN."
+                text: "Here's two hundred fifty. Six hands a night at my tables. My vig comes due every dawn."
             },
             {
                 who: 'vane',
-                text: 'CLEAR THE WHOLE DEBT BY THE FIFTH SUNRISE... OR YOU DEAL CARDS FOR ME UNTIL YOU DIE.'
+                text: 'Clear the whole debt by the fifth sunrise... or you deal cards for me until you die.'
             }
         ]
     },
@@ -76,7 +76,7 @@ const SHOTS = [
         lines: [
             {
                 who: 'you',
-                text: 'THE INK WAS STILL WET. SO WAS MY COLLAR.'
+                text: 'The ink was still wet. So was my collar.'
             }
         ]
     },
@@ -86,11 +86,11 @@ const SHOTS = [
         lines: [
             {
                 who: null,
-                text: 'THE DOOR AT THE TOP OF THE STAIRS LOCKS FROM THE OUTSIDE. THE ONLY KEY IS A CLEAN LEDGER.'
+                text: 'The door at the top of the stairs locks from the outside. The only key is a clean ledger.'
             },
             {
                 who: 'vane',
-                text: 'NOBODY LEAVES MY CASINO OWING ME MONEY. NOBODY.'
+                text: 'Nobody leaves my casino owing me money. Nobody.'
             }
         ]
     },
@@ -99,11 +99,11 @@ const SHOTS = [
         lines: [
             {
                 who: null,
-                text: 'SIX TABLES. TWO OPEN TONIGHT, ONE MORE EACH NIGHT AFTER. A BAR, A PAWN CAGE, AND A DOOR YOU DO NOT KNOCK ON EMPTY-HANDED.'
+                text: 'Six tables. Two open tonight, one more each night after. A bar, a pawn cage, and a door you do not knock on empty-handed.'
             },
             {
                 who: null,
-                text: 'FIVE NIGHTS TO GAMBLE MY LIFE BACK. GOOD LUCK, PAL. YOU WILL NEED IT.'
+                text: 'Five nights to gamble my life back. Good luck, pal. You will need it.'
             }
         ]
     }
@@ -276,7 +276,7 @@ export class IntroScene {
                 break;
         }
         g.rect(0, 0, W, 16, P.ink0);
-        g.text('ESC  SKIP', W - 8, 5, P.slate, {
+        g.text('ESC  Skip', W - 8, 5, P.slate, {
             align: 'right',
             size: 'sm'
         });
@@ -555,19 +555,19 @@ export class IntroScene {
             align: 'center',
             size: 'sm'
         });
-        g.text('PRINCIPAL', 122, y + 33, P.ink1);
+        g.text('Principal', 122, y + 33, P.ink1);
         g.text('$5,000', 262, y + 33, P.red2, {
             align: 'right'
         });
-        g.text('STAKE ADVANCED', 122, y + 42, P.ink1);
+        g.text('Stake advanced', 122, y + 42, P.ink1);
         g.text('$250', 262, y + 42, P.green2, {
             align: 'right'
         });
-        g.text('TERM', 122, y + 51, P.ink1);
-        g.text('5 NIGHTS', 262, y + 51, P.ink1, {
+        g.text('Term', 122, y + 51, P.ink1);
+        g.text('5 nights', 262, y + 51, P.ink1, {
             align: 'right'
         });
-        g.text('VIG DUE EACH DAWN', 122, y + 60, P.ink1);
+        g.text('Vig due each dawn', 122, y + 60, P.ink1);
         g.text('X ______________', 122, y + 86, P.ink2);
         if (st > 0.7) {
             const sk = ease.outBack(clamp((st - 0.7) * 6, 0, 1));

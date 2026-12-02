@@ -87,7 +87,7 @@ export class Tutorial {
                 align: 'right',
                 size: 'sm'
             });
-            const hint = this.i + 1 < this.steps.length ? 'CLICK · NEXT    ESC · SKIP' : 'CLICK · GOT IT';
+            const hint = this.i + 1 < this.steps.length ? 'Click · Next    ESC · Skip' : 'Click · Got it';
             if (Math.sin(game.t * 5) > -0.4) g.text(hint, px + pw - 6, py + ph - 9, P.amber4, {
                 align: 'right',
                 size: 'sm'

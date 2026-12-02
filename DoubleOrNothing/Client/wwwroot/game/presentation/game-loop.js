@@ -149,7 +149,7 @@ export class Game {
         this.hoverSeen = false;
         if (this.input.key('m')) {
             audio.toggleMusic();
-            this.say(audio.musicOn ? 'MUSIC ON' : 'MUSIC OFF');
+            this.say(audio.musicOn ? 'Music on' : 'Music off');
         }
         this.shakeT = Math.max(0, this.shakeT - dt);
         this.flashT = Math.max(0, this.flashT - dt);
@@ -264,7 +264,7 @@ export class Game {
         g.rect(0, 0, W, 14, P.ink0);
         g.rect(0, 14, W, 1, P.ink2);
         g.sprite(icon('moon'), 5, 3);
-        g.text(`NIGHT ${r.night}/${r.maxNights}`, 17, 4, P.pale);
+        g.text(`Night ${r.night}/${r.maxNights}`, 17, 4, P.pale);
         for(let i = 0; i < r.handsPerNight; i++){
             const x = 70 + i * 6;
             const lit = i < r.hands;
@@ -290,21 +290,21 @@ export class Game {
         g.rect(264, 6, Math.round(44 * paid), 3, P.amber3);
         g.frame(263, 5, 46, 5, P.ink3);
         const vig = r.vigDue;
-        g.text(r.night >= r.maxNights ? 'DUE' : 'VIG', 314, 4, P.fog);
+        g.text(r.night >= r.maxNights ? 'Due' : 'Vig', 314, 4, P.fog);
         g.text(money(vig), 332, 4, r.cash >= vig ? P.green4 : P.red4);
         const musicHot = this.hot(W - 14, 0, 14, 14, 'music');
         g.alpha(audio.musicOn ? 1 : 0.3, ()=>g.sprite(icon('note'), W - 11, 3 - (musicHot ? 1 : 0)));
         if (musicHot && this.input.pressed && !this.tut) {
             this.input.consume();
             audio.toggleMusic();
-            this.say(audio.musicOn ? 'MUSIC ON' : 'MUSIC OFF');
+            this.say(audio.musicOn ? 'Music on' : 'Music off');
         }
-        this.tip('hud-night', 0, 0, 66, 14, `NIGHT ${r.night} OF ${r.maxNights}. EVERY DAWN MR. VANE COLLECTS HIS VIG. A NEW TABLE OPENS EACH NIGHT.`);
-        this.tip('hud-hands', 66, 0, 44, 14, `HANDS LEFT TONIGHT: ${r.hands}. EVERY ROUND BURNS A CANDLE. WHEN THEY ARE OUT, THE TABLES CLOSE.`);
-        this.tip('hud-cash', 112, 0, 84, 14, `CASH IN YOUR POCKET. THIS IS WHAT YOU BET WITH. WIN STREAKS BOOST YOUR PROFIT UP TO 1.5X.`);
-        this.tip('hud-debt', 206, 0, 104, 14, `WHAT YOU OWE THE SYNDICATE. THE BAR FILLS AS YOU PAY IT DOWN. PAY IT ALL TO GO FREE.`);
-        this.tip('hud-vig', 312, 0, 56, 14, r.night >= r.maxNights ? 'FINAL NIGHT. AT DAWN THE WHOLE DEBT IS DUE.' : `DAWN VIG: THE INTEREST VANE TAKES AT SUNRISE. PAYING DEBT EARLY SHRINKS IT.`);
-        this.tip('hud-music', W - 14, 0, 14, 14, 'TOGGLE THE MUSIC. YOU CAN ALSO PRESS M.');
+        this.tip('hud-night', 0, 0, 66, 14, `Night ${r.night} of ${r.maxNights}. Every dawn Mr. Vane collects his vig. A new table opens each night.`);
+        this.tip('hud-hands', 66, 0, 44, 14, `Hands left tonight: ${r.hands}. Every round burns a candle. When they are out, the tables close.`);
+        this.tip('hud-cash', 112, 0, 84, 14, 'Cash in your pocket. This is what you bet with. Win streaks boost your profit up to 1.5x.');
+        this.tip('hud-debt', 206, 0, 104, 14, 'What you owe the syndicate. The bar fills as you pay it down. Pay it all to go free.');
+        this.tip('hud-vig', 312, 0, 56, 14, r.night >= r.maxNights ? 'Final night. At dawn the whole debt is due.' : 'Dawn vig: the interest Vane takes at sunrise. Paying debt early shrinks it.');
+        this.tip('hud-music', W - 14, 0, 14, 14, 'Toggle the music. You can also press M.');
     }
     button(id, x, y, w, h, label, o = {}) {
         const g = this.g;

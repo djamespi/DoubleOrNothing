@@ -68,33 +68,33 @@ export class EndingScene {
                 align: 'center',
                 shadow: this.win ? P.amber1 : P.red0
             });
-            const why = r.ending === 'free' ? 'VANE TORCHES YOUR NOTE. THE DOOR OPENS ONTO A DRY SUNRISE.' : r.ending === 'bankrupt' ? 'NO CASH. NOTHING LEFT TO PAWN. VANE HANDS YOU AN APRON.' : r.ending === 'deadline' ? 'FIVE SUNRISES. THE DEBT STILL STANDS. SO DO VANE\'S BOYS.' : 'SHORT ON THE VIG. VANE DOES NOT ACCEPT EXCUSES.';
+            const why = r.ending === 'free' ? 'Vane torches your note. The door opens onto a dry sunrise.' : r.ending === 'bankrupt' ? 'No cash. Nothing left to pawn. Vane hands you an apron.' : r.ending === 'deadline' ? "Five sunrises. The debt still stands. So do Vane's boys." : 'Short on the vig. Vane does not accept excuses.';
             g.text(why, W / 2, 54, P.bone, {
                 align: 'center'
             });
             const stats = [
                 [
-                    'NIGHTS',
+                    'Nights',
                     `${r.night} / ${r.maxNights}`
                 ],
                 [
-                    'HANDS PLAYED',
+                    'Hands played',
                     String(r.played)
                 ],
                 [
-                    'BIGGEST WIN',
+                    'Biggest win',
                     money(r.biggest)
                 ],
                 [
-                    'BEST STREAK',
+                    'Best streak',
                     `${r.bestStreak}`
                 ],
                 [
-                    'HEIRLOOMS KEPT',
+                    'Heirlooms kept',
                     `${r.heirlooms.filter((h)=>!h.pawned).length} / 3`
                 ],
                 [
-                    this.win ? 'WALKED OUT WITH' : 'DEBT REMAINING',
+                    this.win ? 'Walked out with' : 'Debt remaining',
                     this.win ? money(r.cash) : money(r.debt)
                 ]
             ];
@@ -106,7 +106,7 @@ export class EndingScene {
                 });
                 g.rect(110, y + 8, 164, 1, P.ink2);
             });
-            if (t > 2 && Math.sin(t * 4) > -0.3) g.text('PRESS ENTER OR CLICK TO PLAY AGAIN', W / 2, 152, P.pale, {
+            if (t > 2 && Math.sin(t * 4) > -0.3) g.text('Press Enter or click to play again', W / 2, 152, P.pale, {
                 align: 'center',
                 outline: P.ink0
             });

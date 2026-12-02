@@ -7,19 +7,19 @@ public static class GameCatalog
 {
     public static IReadOnlyList<TableSpec> Tables { get; } =
     [
-        new("blackjack", "VELVET 21", 1, "MADAME SOLANGE", "BLACKJACK. BEAT THE DEALER TO 21 WITHOUT GOING OVER. STEADY ODDS."),
-        new("slots", "GILDED CROWN", 1, "THE MACHINE", "A THREE-REEL SLOT. HOLD AND RESPIN. THREE CROWNS WIN THE JACKPOT."),
-        new("dice", "DEVIL'S BONES", 2, "LUCKY", "PUSH-YOUR-LUCK DICE. CLIMB TO 13X, BUT ANY SKULL BURNS THE POT."),
-        new("hilo", "MIDNIGHT HI-LO", 3, "PEARL", "GUESS IF THE NEXT CARD IS HIGHER OR LOWER. EVERY RIGHT CALL GROWS THE POT."),
-        new("rats", "RAT RACE", 4, "OTTO", "BET ON ONE OF FIVE SEWER RATS. LONG SHOTS PAY UP TO 12X."),
-        new("roulette", "RED WHEEL", 5, "ROUX", "ROULETTE. RED OR BLACK PAYS EVEN. ONE LUCKY NUMBER PAYS 35 TO 1."),
+        new("blackjack", "Velvet 21", 1, "Madame Solange", "Blackjack. Beat the dealer to 21 without going over. Steady odds."),
+        new("slots", "Gilded Crown", 1, "The Machine", "A three-reel slot. Hold and respin. Three crowns win the jackpot."),
+        new("dice", "Devil's Bones", 2, "Lucky", "Push-your-luck dice. Climb to 13x, but any skull burns the pot."),
+        new("hilo", "Midnight Hi-Lo", 3, "Pearl", "Guess if the next card is higher or lower. Every right call grows the pot."),
+        new("rats", "Rat Race", 4, "Otto", "Bet on one of five sewer rats. Long shots pay up to 12x."),
+        new("roulette", "Red Wheel", 5, "Roux", "Roulette. Red or black pays even. One lucky number pays 35 to 1."),
     ];
 
     public static IReadOnlyList<CharmSpec> Charms { get; } =
     [
-        new("sleeve", "MARKED SLEEVE", 120, "VELVET 21", "PEEK AT THE DEALER'S HIDDEN CARD."),
-        new("die", "LOADED DIE", 150, "DEVIL'S BONES", "TURNS ONE ROLLED SKULL INTO A SIX."),
-        new("magnet", "BRASS MAGNET", 160, "GILDED CROWN", "NUDGE ONE REEL A NOTCH UP OR DOWN."),
-        new("marker", "DOUBLE MARKER", 140, "ANY TABLE", "YOUR NEXT WIN PAYS DOUBLE PROFIT."),
+        new("sleeve", "Marked Sleeve", 120, "Velvet 21", "Peek at the dealer's hidden card."),
+        new("die", "Loaded Die", 150, "Devil's Bones", "Turns one rolled skull into a six."),
+        new("magnet", "Brass Magnet", 160, "Gilded Crown", "Nudge one reel a notch up or down."),
+        new("marker", "Double Marker", 140, "any table", "Your next win pays double profit."),
     ];
 }

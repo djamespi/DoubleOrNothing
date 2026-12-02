@@ -71,7 +71,7 @@ public sealed class RunEconomy
 
         Run.Cash -= charm.Cost;
         Run.Charms[id]++;
-        Record($"BOUGHT {charm.Name}", -charm.Cost);
+        Record($"Bought {charm.Name}", -charm.Cost);
         return true;
     }
 
@@ -104,7 +104,7 @@ public sealed class RunEconomy
 
         item.Pawned = true;
         Run.Cash += item.Value;
-        Record(atDawn ? $"VANE TOOK {item.Name}" : $"PAWNED {item.Name}", item.Value);
+        Record(atDawn ? $"Vane took {item.Name.ToLowerInvariant()}" : $"Pawned {item.Name.ToLowerInvariant()}", item.Value);
         return item.Value;
     }
 
@@ -118,7 +118,7 @@ public sealed class RunEconomy
 
         Run.Cash -= paid;
         Run.Debt -= paid;
-        Record("PRINCIPAL PAYDOWN", -paid);
+        Record("Principal paydown", -paid);
         CheckPaidOff();
         return paid;
     }
@@ -135,7 +135,7 @@ public sealed class RunEconomy
         extra = final ? 0 : Math.Clamp(extra, 0, Math.Min(Run.Cash - vig, Run.Debt));
         Run.Cash -= vig + extra;
         Run.Debt -= final ? vig : extra;
-        Record(final ? "FINAL SETTLEMENT" : extra > 0 ? "VIG + PRINCIPAL" : "DAWN VIG", -(vig + extra));
+        Record(final ? "Final settlement" : extra > 0 ? "Vig + principal" : "Dawn vig", -(vig + extra));
         CheckPaidOff();
         return true;
     }

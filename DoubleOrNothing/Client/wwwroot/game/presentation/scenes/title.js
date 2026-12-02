@@ -71,21 +71,21 @@ export class TitleScene {
             align: 'center',
             outline: P.ink0
         });
-        g.text('A NOIR GAMBLING SURVIVAL GAME', W / 2, y + 28, P.fog, {
+        g.text('A noir gambling survival game', W / 2, y + 28, P.fog, {
             align: 'center',
             outline: P.ink0
         });
         if (!this.awake) {
-            if (Math.sin(t * 4) > -0.2) g.text('CLICK OR PRESS ANY KEY', W / 2, 128, P.bone, {
+            if (Math.sin(t * 4) > -0.2) g.text('Click or press any key', W / 2, 128, P.bone, {
                 align: 'center',
                 outline: P.ink0
             });
             return;
         }
         const items = [
-            'SIGN THE LEDGER',
-            'SKIP THE STORY',
-            `MUSIC: ${audio.musicOn ? 'ON' : 'OFF'}`
+            'Sign the ledger',
+            'Skip the story',
+            `Music: ${audio.musicOn ? 'on' : 'off'}`
         ];
         items.forEach((label, i)=>{
             const iy = 116 + i * 13;
@@ -108,7 +108,7 @@ export class TitleScene {
             }
         });
         if (this.game.input.key('enter', ' ', 'e')) this.choose(this.sel);
-        g.text('↑↓ CHOOSE · ENTER SELECT · M MUSIC', W / 2, 205, P.slate, {
+        g.text('↑↓ Choose · Enter select · M music', W / 2, 205, P.slate, {
             align: 'center',
             outline: P.ink0
         });

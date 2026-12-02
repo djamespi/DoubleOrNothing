@@ -21,8 +21,8 @@ export function betRail(game, bet) {
     const r = game.run;
     const y = BAR_Y;
     barBase(g);
-    g.text('STAKE', 8, y + 6, P.fog);
-    game.tip('stake', 4, y + 2, 88, 32, 'YOUR STAKE FOR THIS ROUND. YOU CAN NEVER BET MORE THAN YOU HAVE.');
+    g.text('Stake', 8, y + 6, P.fog);
+    game.tip('stake', 4, y + 2, 88, 32, 'Your stake for this round. You can never bet more than you have.');
     g.text(money(bet), 8, y + 17, P.amber4, {
         scale: 2,
         shadow: P.amber0
@@ -31,7 +31,7 @@ export function betRail(game, bet) {
         const cx = 98 + i * 21;
         const cy = y + 14;
         const can = bet + v <= r.cash || bet < r.cash && v > r.cash - bet;
-        const hover = can && game.hot(cx - 8, cy - 8, 17, 24, `chip${v}`, `ADD A $${v} CHIP TO YOUR STAKE. KEY ${i + 1}.`);
+        const hover = can && game.hot(cx - 8, cy - 8, 17, 24, `chip${v}`, `Add a $${v} chip to your stake. Key ${i + 1}.`);
         g.alpha(can ? 1 : 0.3, ()=>{
             drawChip(g, cx, cy - (hover ? 2 : 0), v);
             g.text(String(v), cx, y + 25, hover ? P.bone : P.fog, {
@@ -44,19 +44,19 @@ export function betRail(game, bet) {
             audio.chip(0.9 + i * 0.07);
         }
     });
-    if (game.button('clr', 206, y + 5, 46, 13, 'CLEAR', {
+    if (game.button('clr', 206, y + 5, 46, 13, 'Clear', {
         key: 'c',
         disabled: bet <= 0,
-        tip: 'TAKE ALL CHIPS BACK OFF THE TABLE.'
+        tip: 'Take all chips back off the table.'
     })) {
         audio.back();
         bet = 0;
     }
-    if (game.button('allin', 206, y + 20, 46, 13, 'ALL IN', {
+    if (game.button('allin', 206, y + 20, 46, 13, 'All in', {
         key: 'a',
         tone: 'red',
         disabled: r.cash <= 0 || bet >= r.cash,
-        tip: 'BET EVERY DOLLAR YOU HAVE. FORTUNE FAVOURS THE DESPERATE.'
+        tip: 'Bet every dollar you have. Fortune favours the desperate.'
     })) {
         audio.chip(1.3);
         audio.chip(1.1);
@@ -64,15 +64,15 @@ export function betRail(game, bet) {
     }
     if (r.charms.marker > 0) {
         const on = r.markerArmed;
-        if (game.button('mark', 256, y + 5, 40, 28, on ? 'ON' : '2X', {
+        if (game.button('mark', 256, y + 5, 40, 28, on ? 'On' : '2X', {
             key: 'x',
             tone: on ? 'red' : 'dark',
             pulse: on,
-            tip: `DOUBLE MARKER (${r.charms.marker} OWNED). WHEN ARMED, YOUR NEXT WIN PAYS DOUBLE PROFIT.`
+            tip: `Double Marker (${r.charms.marker} owned). When armed, your next win pays double profit.`
         })) {
             game.change('marker');
             audio.sparkle();
-            game.say(game.run.markerArmed ? 'DOUBLE MARKER ARMED FOR YOUR NEXT WIN' : 'MARKER PUT AWAY');
+            game.say(game.run.markerArmed ? 'Double Marker armed for your next win' : 'Marker put away');
         }
         g.sprite(icon('marker'), 272, y + 23);
     }

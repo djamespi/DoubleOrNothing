@@ -18,13 +18,13 @@ public static class TableRules
     public static string[] SlotStrip { get; } = ["crown", "cherry", "bell", "seven", "clover", "bar", "cherry", "gem", "clover", "bell", "bar", "cherry", "gem", "seven", "clover", "bell"];
     public static IReadOnlyDictionary<string, SlotPayout> SlotPayouts { get; } = new Dictionary<string, SlotPayout>
     {
-        ["crown"] = new(50, 5, "CROWN"),
-        ["seven"] = new(25, 3, "SEVEN"),
-        ["bar"] = new(20, 2, "BAR"),
-        ["gem"] = new(15, 2, "GEM"),
-        ["bell"] = new(10, 1, "BELL"),
-        ["clover"] = new(8, 1, "CLOVER"),
-        ["cherry"] = new(6, 1.5, "CHERRY")
+        ["crown"] = new(50, 5, "Crown"),
+        ["seven"] = new(25, 3, "Seven"),
+        ["bar"] = new(20, 2, "Bar"),
+        ["gem"] = new(15, 2, "Gem"),
+        ["bell"] = new(10, 1, "Bell"),
+        ["clover"] = new(8, 1, "Clover"),
+        ["cherry"] = new(6, 1.5, "Cherry")
     };
 
     public static PlayingCard DrawCard()

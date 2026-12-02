@@ -33,7 +33,7 @@ export class HiLoScene {
     slideT = 1;
     history = [];
     quip = {
-        text: 'HIGHER OR LOWER, HONEY. THAT IS THE WHOLE GAME.',
+        text: 'Higher or lower, honey. That is the whole game.',
         t: 4
     };
     result = null;
@@ -48,7 +48,7 @@ export class HiLoScene {
         this.game.tutorial('hilo', 'pearl', [
             {
                 title: 'HIGHER OR LOWER',
-                text: 'I SHOW YOU A CARD. YOU CALL WHETHER THE NEXT ONE IS HIGHER OR LOWER. ACES ARE HIGH, TWOS ARE LOW.',
+                text: 'I show you a card. You call whether the next one is higher or lower. Aces are high, twos are low.',
                 rect: [
                     CUR.x - 4,
                     CUR.y - 4,
@@ -58,11 +58,11 @@ export class HiLoScene {
             },
             {
                 title: 'THE ODDS',
-                text: 'EACH CALL SHOWS ITS MULTIPLIER. LONG SHOTS PAY MORE. A CARD OF THE SAME RANK IS A FREE PUSH.'
+                text: 'Each call shows its multiplier. Long shots pay more. A card of the same rank is a free push.'
             },
             {
                 title: 'STACK IT UP',
-                text: 'EVERY RIGHT CALL MULTIPLIES THE POT. ONE WRONG CALL AND THE WHOLE POT IS GONE.',
+                text: 'Every right call multiplies the pot. One wrong call and the whole pot is gone.',
                 rect: [
                     290,
                     20,
@@ -72,7 +72,7 @@ export class HiLoScene {
             },
             {
                 title: 'CASH OR SKIP',
-                text: 'CASH OUT ANY TIME AFTER YOUR FIRST RIGHT CALL. SKIP SWAPS A NASTY MIDDLE CARD, ONCE PER ROUND.'
+                text: 'Cash out any time after your first right call. Skip swaps a nasty middle card, once per round.'
             }
         ]);
     }
@@ -102,7 +102,7 @@ export class HiLoScene {
         this.phase = 'call';
         audio.chip(1);
         audio.card();
-        this.say(this.cur.v >= 12 ? 'A HIGH ONE. LOWER IS THE SAFE CALL.' : this.cur.v <= 4 ? 'A LOW ONE. HIGHER LOOKS GOOD.' : 'RIGHT IN THE MIDDLE. TRICKY.');
+        this.say(this.cur.v >= 12 ? 'A high one. Lower is the safe call.' : this.cur.v <= 4 ? 'A low one. Higher looks good.' : 'Right in the middle. Tricky.');
     }
     call(gs) {
         this.guess = gs;
@@ -112,7 +112,7 @@ export class HiLoScene {
         audio.card();
         if (gs === 'skip') {
             this.skipped = true;
-            this.say('FINE. A FRESH CARD, ON THE HOUSE.');
+            this.say('Fine. A fresh card, on the house.');
         }
     }
     resolve() {
@@ -129,7 +129,7 @@ export class HiLoScene {
         }
         if (outcome === 'push') {
             audio.push();
-            this.say('SAME RANK. A PUSH. CALL AGAIN.');
+            this.say('Same rank. A push. Call again.');
             this.history.push(this.cur);
             this.cur = n;
             this.next = null;
@@ -138,15 +138,15 @@ export class HiLoScene {
             return;
         }
         if (outcome === 'loss') {
-            const net = game.settle('hilo', -this.wager, `WRONG AT ${this.calls}`);
+            const net = game.settle('hilo', -this.wager, `Wrong at ${this.calls}`);
             audio.lose();
             game.shake(4, 0.3);
             game.flash(P.red2, 0.12);
             game.float(money(net), 334, 120, P.red3);
-            this.say('OH, HONEY. NO.');
+            this.say('Oh, honey. No.');
             this.result = {
                 title: 'WRONG CALL',
-                sub: `POT LOST · ${money(net)}`,
+                sub: `Pot lost · ${money(net)}`,
                 c: P.red3,
                 t: 0
             };
@@ -167,20 +167,20 @@ export class HiLoScene {
         this.cur = n;
         this.next = null;
         this.slideT = 0;
-        this.say(this.calls >= 4 ? 'YOU ARE ON FIRE. DO NOT GET GREEDY.' : 'RIGHT CALL. THE POT GROWS.');
+        this.say(this.calls >= 4 ? 'You are on fire. Do not get greedy.' : 'Right call. The pot grows.');
         if (this.calls >= MAX_CALLS) return this.cashOut('PERFECT TEN!');
         this.phase = 'call';
     }
     cashOut(title = 'CASHED OUT') {
         const game = this.game;
-        const net = game.settle('hilo', this.pot - this.wager, `${this.calls} CALLS`);
+        const net = game.settle('hilo', this.pot - this.wager, `${this.calls} calls`);
         audio.win(this.pot >= this.wager * 4);
         game.coinBurst(334, 120, Math.min(90, 20 + this.calls * 8));
         game.float(`+${money(net)}`, 334, 110, P.amber4);
-        this.say('SMART GIRL KNOWS WHEN TO STAND UP.');
+        this.say('Smart girl knows when to stand up.');
         this.result = {
             title,
-            sub: `${this.calls} RIGHT CALLS · +${money(net)}`,
+            sub: `${this.calls} right calls · +${money(net)}`,
             c: P.amber4,
             t: 0
         };
@@ -229,23 +229,23 @@ export class HiLoScene {
             scale: 2,
             align: 'center'
         });
-        g.text('ACES HIGH · SAME RANK PUSHES', 150, 117, P.green2, {
+        g.text('Aces high · Same rank pushes', 150, 117, P.green2, {
             align: 'center',
             size: 'sm'
         });
         g.rect(18, 50, 30, 42, P.ink0);
         for(let i = 0; i < 4; i++)g.sprite(cardBack(), 21 - i, 52 - i);
-        game.tip('hl-deck', 16, 46, 34, 48, 'AN ENDLESS SHOE. EVERY CARD IS DRAWN FRESH, SO ANY RANK CAN COME AT ANY TIME.');
+        game.tip('hl-deck', 16, 46, 34, 48, 'An endless shoe. Every card is drawn fresh, so any rank can come at any time.');
         const sk = ease.outCubic(this.slideT);
         const cx = Math.round(NXT.x + (CUR.x - NXT.x) * sk);
         this.card(g, this.cur, this.phase === 'bet' ? CUR.x : cx, CUR.y, this.phase !== 'bet');
-        g.text('NOW', CUR.x + 12, CUR.y - 9, P.green3, {
+        g.text('Now', CUR.x + 12, CUR.y - 9, P.green3, {
             align: 'center',
             size: 'sm'
         });
-        game.tip('hl-cur', CUR.x, CUR.y, CARD_W, CARD_H, `THE CARD TO BEAT. HIGHER PAYS X${this.hiOdds || '-'}, LOWER PAYS X${this.loOdds || '-'}.`);
+        game.tip('hl-cur', CUR.x, CUR.y, CARD_W, CARD_H, `The card to beat. Higher pays x${this.hiOdds || '-'}, lower pays x${this.loOdds || '-'}.`);
         g.frame(NXT.x - 2, NXT.y - 2, CARD_W + 4, CARD_H + 4, P.green2);
-        g.text('NEXT', NXT.x + 12, NXT.y - 9, P.green3, {
+        g.text('Next', NXT.x + 12, NXT.y - 9, P.green3, {
             align: 'center',
             size: 'sm'
         });
@@ -264,7 +264,7 @@ export class HiLoScene {
             size: 'sm'
         });
         g.panel(290, 20, 88, 152, P.ink0, P.ink3, P.ink2);
-        g.text('POT', 334, 26, P.fog, {
+        g.text('Pot', 334, 26, P.fog, {
             align: 'center'
         });
         const potShown = this.phase === 'bet' ? this.bet : this.pot;
@@ -273,7 +273,7 @@ export class HiLoScene {
             scale: 2
         });
         drawChipStack(g, 334, 82, potShown);
-        g.text(`CALLS ${this.calls}/${MAX_CALLS}`, 334, 92, P.pale, {
+        g.text(`Calls ${this.calls}/${MAX_CALLS}`, 334, 92, P.pale, {
             align: 'center'
         });
         for(let i = 0; i < MAX_CALLS; i++){
@@ -281,9 +281,9 @@ export class HiLoScene {
             g.rect(298 + i * 7, 104, 5, 8, on ? P.teal : P.ink2);
             if (on) g.rect(298 + i * 7, 104, 5, 1, '#9ef0e8');
         }
-        game.tip('hl-pot', 290, 20, 88, 100, 'YOUR POT. EVERY RIGHT CALL MULTIPLIES IT. CASH OUT TO KEEP IT. TEN RIGHT CALLS CASHES OUT FOR YOU.');
+        game.tip('hl-pot', 290, 20, 88, 100, 'Your pot. Every right call multiplies it. Cash out to keep it. Ten right calls cashes out for you.');
         if (this.phase === 'call') {
-            g.text('IF YOU WIN', 334, 120, P.slate, {
+        g.text('IF YOU WIN', 334, 120, P.slate, {
                 align: 'center',
                 size: 'sm'
             });
@@ -294,17 +294,17 @@ export class HiLoScene {
                 align: 'center'
             });
         }
-        if (this.quip.t > 0) g.alpha(clamp(this.quip.t * 3, 0, 1), ()=>bubble(g, 214, 132 - 20, `PEARL: ${this.quip.text}`, 140));
+        if (this.quip.t > 0) g.alpha(clamp(this.quip.t * 3, 0, 1), ()=>bubble(g, 214, 132 - 20, `Pearl: ${this.quip.text}`, 140));
         if (this.phase === 'bet') {
             this.bet = betRail(game, this.bet);
-            if (game.button('deal', 302, BAR_Y + 5, 76, 28, 'DEAL', {
+            if (game.button('deal', 302, BAR_Y + 5, 76, 28, 'Deal', {
                 key: ' ',
                 cap: 'SPC',
                 tone: 'gold',
                 disabled: this.bet <= 0 || r.hands <= 0,
-                tip: 'FLIP THE FIRST CARD AND START CALLING.'
+                tip: 'Flip the first card and start calling.'
             })) this.start();
-            if (game.button('leave', 6, 18, 54, 13, 'LEAVE', {
+            if (game.button('leave', 6, 18, 54, 13, 'Leave', {
                 key: 'escape',
                 cap: 'ESC'
             })) this.leave();
@@ -313,38 +313,38 @@ export class HiLoScene {
             if (this.phase === 'call') {
                 const hi = this.hiOdds;
                 const lo = this.loOdds;
-                if (game.button('hi', 8, BAR_Y + 6, 92, 26, `HIGHER X${hi || '-'}`, {
+                if (game.button('hi', 8, BAR_Y + 6, 92, 26, `Higher x${hi || '-'}`, {
                     key: 'arrowup',
                     cap: '↑',
                     tone: 'green',
                     disabled: !hi,
-                    tip: `BET THE NEXT CARD BEATS ${this.cur.rank}. ${14 - this.cur.v} RANKS ARE HIGHER.`
+                    tip: `Bet the next card beats ${this.cur.rank}. ${14 - this.cur.v} ranks are higher.`
                 })) this.call('hi');
-                if (game.button('lo', 104, BAR_Y + 6, 92, 26, `LOWER X${lo || '-'}`, {
+                if (game.button('lo', 104, BAR_Y + 6, 92, 26, `Lower x${lo || '-'}`, {
                     key: 'arrowdown',
                     cap: '↓',
                     tone: 'red',
                     disabled: !lo,
-                    tip: `BET THE NEXT CARD IS UNDER ${this.cur.rank}. ${this.cur.v - 2} RANKS ARE LOWER.`
+                    tip: `Bet the next card is under ${this.cur.rank}. ${this.cur.v - 2} ranks are lower.`
                 })) this.call('lo');
-                if (game.button('cash', 200, BAR_Y + 6, 112, 26, `CASH ${money(this.pot)}`, {
+                if (game.button('cash', 200, BAR_Y + 6, 112, 26, `Cash ${money(this.pot)}`, {
                     key: 'c',
                     tone: 'gold',
                     disabled: this.calls === 0,
-                    tip: 'TAKE THE POT AND WALK. NEEDS ONE RIGHT CALL FIRST.'
+                    tip: 'Take the pot and walk. Needs one right call first.'
                 })) this.cashOut();
-                if (game.button('skip', 316, BAR_Y + 6, 62, 26, 'SKIP', {
+                if (game.button('skip', 316, BAR_Y + 6, 62, 26, 'Skip', {
                     key: 'k',
                     disabled: this.skipped,
-                    tip: 'SWAP THE CURRENT CARD FOR A NEW ONE. ONCE PER ROUND, FREE.'
+                    tip: 'Swap the current card for a new one. Once per round, free.'
                 })) this.call('skip');
             } else if (this.phase === 'reveal') {
-                g.text('THE CARD TURNS...', W / 2, BAR_Y + 15, P.fog, {
+                g.text('The card turns...', W / 2, BAR_Y + 15, P.fog, {
                     align: 'center'
                 });
             } else {
                 const more = r.hands > 0 && r.cash > 0;
-                if (more && game.button('re', 8, BAR_Y + 6, 150, 26, `AGAIN · ${r.hands} LEFT`, {
+                if (more && game.button('re', 8, BAR_Y + 6, 150, 26, `Again · ${r.hands} left`, {
                     key: ' ',
                     cap: 'SPC',
                     tone: 'gold'
@@ -356,7 +356,7 @@ export class HiLoScene {
                     this.calls = 0;
                     audio.select();
                 }
-                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'BACK TO FLOOR' : r.hands <= 0 ? 'DAWN · LEAVE TABLE' : 'BROKE · LEAVE', {
+                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'Back to floor' : r.hands <= 0 ? 'Dawn · Leave table' : 'Broke · Leave', {
                     key: 'escape',
                     cap: 'ESC'
                 })) this.leave();

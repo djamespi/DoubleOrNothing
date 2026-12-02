@@ -30,9 +30,9 @@ public sealed class GameRun
     public Dictionary<string, int> Charms { get; } = GameCatalog.Charms.ToDictionary(charm => charm.Id, _ => 0);
     public List<Heirloom> Heirlooms { get; } =
     [
-        new("watch", "FATHER'S WATCH", "STOPPED AT 2:14. STILL TICKS IN YOUR HEAD.", 200),
-        new("ring", "WEDDING BAND", "SHE SAID KEEP IT. YOU SAID YOU WOULD.", 350),
-        new("keys", "COUPE KEYS", "THE 34 COUPE. YOUR ONLY WAY OUT OF TOWN.", 500)
+        new("watch", "Father's watch", "Stopped at 2:14. Still ticks in your head.", 200),
+        new("ring", "Wedding band", "She said keep it. You said you would.", 350),
+        new("keys", "Coupe keys", "The 34 coupe. Your only way out of town.", 500)
     ];
-    public List<LedgerEntry> Ledger { get; } = [new(1, "STAKE FROM VANE", 250)];
+    public List<LedgerEntry> Ledger { get; } = [new(1, "Stake from Vane", 250)];
 }

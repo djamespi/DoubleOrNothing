@@ -24,7 +24,7 @@ export class DiceScene {
     fever = false;
     dice = [];
     quip = {
-        text: 'STEP UP. ROLL THE BONES. DODGE THE EYE.',
+        text: 'Step up. Roll the bones. Dodge the eye.',
         t: 4
     };
     result = null;
@@ -45,7 +45,7 @@ export class DiceScene {
         this.game.tutorial('dice', 'lucky', [
             {
                 title: 'CLIMB THE LADDER',
-                text: 'EVERY CLEAN ROLL CLIMBS ONE RUNG. THE HIGHER YOU CLIMB, THE MORE YOUR POT IS WORTH.',
+                text: 'Every clean roll climbs one rung. The higher you climb, the more your pot is worth.',
                 rect: [
                     4,
                     18,
@@ -55,15 +55,15 @@ export class DiceScene {
             },
             {
                 title: "THE DEVIL'S EYE",
-                text: 'ANY DIE THAT LANDS ON A RED SKULL BURNS THE WHOLE POT. KNOW WHEN TO WALK AWAY.'
+                text: 'Any die that lands on a red skull burns the whole pot. Know when to walk away.'
             },
             {
                 title: 'BONUSES',
-                text: 'A PAIR JUMPS AN EXTRA RUNG. TRIPLES PAY THE TOP RUNG, 13X, ON THE SPOT.'
+                text: 'A pair jumps an extra rung. Triples pay the top rung, 13x, on the spot.'
             },
             {
                 title: 'FEVER MODE',
-                text: 'FEVER THROWS FOUR DICE: TWO RUNGS PER ROLL, BUT MORE CHANCES FOR THE EYE.',
+                text: 'Fever throws four dice: two rungs per roll, but more chances for the eye.',
                 rect: [
                     290,
                     152,
@@ -73,7 +73,7 @@ export class DiceScene {
             },
             {
                 title: 'CASH OUT',
-                text: 'AFTER EVERY SAFE ROLL YOU CAN CASH OUT, OR ROLL AGAIN FOR THE NEXT RUNG.'
+                text: 'After every safe roll you can cash out, or roll again for the next rung.'
             }
         ]);
     }
@@ -160,7 +160,7 @@ export class DiceScene {
                 P.amber3,
                 P.amber4
             ]);
-            this.say('THAT DIE LANDED FUNNY... NEVER MIND.');
+            this.say('That die landed funny... Never mind.');
         }
         if (outcome.skulls > 0) {
             const net = game.settle('dice', -this.wager, 'SKULL');
@@ -174,10 +174,10 @@ export class DiceScene {
                     P.red4
                 ], 2));
             game.float(money(net), 36, 150, P.red3);
-            this.say(outcome.skulls > 1 ? 'TWO EYES. THE DEVIL LIKES YOU.' : 'THE EYE SEES ALL. POT BURNED.');
+            this.say(outcome.skulls > 1 ? 'Two eyes. The devil likes you.' : 'The eye sees all. Pot burned.');
             this.result = {
                 title: "DEVIL'S EYE",
-                sub: `POT BURNED · ${money(net)}`,
+                sub: `Pot burned · ${money(net)}`,
                 c: P.red3,
                 t: 0
             };
@@ -185,18 +185,18 @@ export class DiceScene {
         }
         this.rung = outcome.rung;
         if (outcome.best >= 3) {
-            this.say('TRIPLES! THE CROWN OF BONES!');
+            this.say('Triples! The crown of bones!');
             this.cashOut('TRIPLES!');
             return;
         }
         this.rungFlash = 0.6;
         audio.rungUp(this.rung);
         if (this.rung === LADDER.length - 1) {
-            this.say('TOP OF THE LADDER! RING THE BELL!');
+            this.say('Top of the ladder! Ring the bell!');
             this.cashOut('TOP RUNG!');
             return;
         }
-        this.say(outcome.best === 2 ? `A PAIR! JUMP ${outcome.climb} RUNGS.` : `CLEAN BONES. ${this.mult}X. WALK OR ROLL?`);
+        this.say(outcome.best === 2 ? `A pair! Jump ${outcome.climb} rungs.` : `Clean bones. ${this.mult}x. Walk or roll?`);
         this.phase = 'decide';
     }
     cashOut(title = 'CASHED OUT') {
@@ -212,7 +212,7 @@ export class DiceScene {
         game.float(`+${money(net)}`, 36, 140 - this.rung * 19, P.amber4);
         this.result = {
             title,
-            sub: `${this.mult}X · +${money(net)}`,
+            sub: `${this.mult}x · +${money(net)}`,
             c: P.amber4,
             t: 0
         };
@@ -305,10 +305,10 @@ export class DiceScene {
             scale: 2,
             align: 'center'
         });
-        g.text('ANY SKULL BURNS THE POT', 225, 108, P.red2, {
+        g.text('Any skull burns the pot', 225, 108, P.red2, {
             align: 'center'
         });
-        g.text('PAIR +1 RUNG · TRIPLES PAY 13X', 225, 117, P.red2, {
+        g.text('Pair +1 rung · Triples pay 13x', 225, 117, P.red2, {
             align: 'center'
         });
         g.rect(4, 18, 62, 158, P.ink0);
@@ -321,12 +321,12 @@ export class DiceScene {
             g.rect(8, y, 54, 16, body);
             g.rect(8, y, 54, 1, on ? P.amber4 : past ? P.amber2 : P.ink3);
             const tc = on ? P.ink0 : past ? P.amber4 : top ? P.red4 : P.fog;
-            g.text(`${m}X`, 12, y + 5, tc);
+            g.text(`${m}x`, 12, y + 5, tc);
             const base = this.phase === 'bet' ? Math.max(this.bet, 10) : this.wager;
             g.text(money(Math.round(base * m)), 59, y + 5, tc, {
                 align: 'right'
             });
-            this.game.tip(`rung${i}`, 8, y, 54, 16, top ? `TOP RUNG: 13X. TRIPLES LAND YOU HERE INSTANTLY.` : `RUNG ${i + 1}: CASHING OUT HERE PAYS ${m}X YOUR STAKE.`);
+            this.game.tip(`rung${i}`, 8, y, 54, 16, top ? `Top rung: 13x. Triples land you here instantly.` : `Rung ${i + 1}: cashing out here pays ${m}x your stake.`);
         });
         g.rect(34, 18, 2, 4, P.ink3);
         if (this.phase !== 'bet' || this.bet > 0) drawChipStack(g, 225, 146, this.phase === 'bet' ? this.bet : this.pot);
@@ -337,22 +337,22 @@ export class DiceScene {
             if (d.settled && d.final === 1 && this.phase === 'done') g.alpha(0.3 + Math.sin(t * 8) * 0.2, ()=>g.frame(d.x - 2, d.y - 2, 20, 21, P.red3));
         }
         if (this.phase === 'decide' || this.phase === 'roll') {
-            g.text(`POT ${money(this.pot)}`, 225, 136, P.amber4, {
+            g.text(`Pot ${money(this.pot)}`, 225, 136, P.amber4, {
                 align: 'center',
                 outline: P.ink0
             });
         }
-        if (this.quip.t > 0) g.alpha(clamp(this.quip.t * 3, 0, 1), ()=>bubble(g, 225, 44, `LUCKY: ${this.quip.text}`, 200));
+        if (this.quip.t > 0) g.alpha(clamp(this.quip.t * 3, 0, 1), ()=>bubble(g, 225, 44, `Lucky: ${this.quip.text}`, 200));
         if (this.phase === 'bet' || this.phase === 'decide') {
-            if (game.button('fever', 290, 152, 82, 13, this.fever ? 'FEVER ON' : 'FEVER OFF', {
+            if (game.button('fever', 290, 152, 82, 13, this.fever ? 'Fever on' : 'Fever off', {
                 key: 'f',
                 tone: this.fever ? 'red' : 'dark',
                 pulse: this.fever,
-                tip: 'FEVER: FOUR DICE, TWO RUNGS PER SAFE ROLL. MORE SKULLS TOO.'
+                tip: 'Fever: four dice, two rungs per safe roll. More skulls too.'
             })) {
                 this.fever = !this.fever;
                 audio.select();
-                this.say(this.fever ? 'FOUR DICE. TWO RUNGS A ROLL. MORE EYES TOO.' : 'BACK TO THREE. SENSIBLE.');
+                this.say(this.fever ? 'Four dice. Two rungs a roll. More eyes too.' : 'Back to three. Sensible.');
                 if (this.phase === 'bet') this.dice = [
                     0,
                     1,
@@ -363,13 +363,13 @@ export class DiceScene {
         }
         if (this.phase === 'bet') {
             this.bet = betRail(game, this.bet);
-            if (game.button('roll', 302, BAR_Y + 5, 76, 28, 'ROLL', {
+            if (game.button('roll', 302, BAR_Y + 5, 76, 28, 'Roll', {
                 key: ' ',
                 cap: 'SPC',
                 tone: 'gold',
                 disabled: this.bet <= 0 || r.hands <= 0
             })) this.roll();
-            if (game.button('leave', 6, 20, 54, 13, 'LEAVE', {
+            if (game.button('leave', 6, 20, 54, 13, 'Leave', {
                 key: 'escape',
                 cap: 'ESC'
             })) this.leave();
@@ -377,25 +377,25 @@ export class DiceScene {
             barBase(g);
             if (this.phase === 'decide') {
                 const nx = this.nextRung();
-                if (game.button('cash', 8, BAR_Y + 6, 176, 26, `CASH OUT ${money(this.pot)}`, {
+                if (game.button('cash', 8, BAR_Y + 6, 176, 26, `Cash out ${money(this.pot)}`, {
                     key: 'c',
                     tone: 'green',
-                    tip: 'TAKE THE POT NOW. SAFE MONEY.'
+                    tip: 'Take the pot now. Safe money.'
                 })) this.cashOut();
-                if (game.button('again', 190, BAR_Y + 6, 186, 26, `ROLL FOR ${LADDER[nx]}X`, {
+                if (game.button('again', 190, BAR_Y + 6, 186, 26, `Roll for ${LADDER[nx]}x`, {
                     key: ' ',
                     cap: 'SPC',
                     tone: 'red',
                     pulse: true,
-                    tip: 'ROLL AGAIN FOR THE NEXT RUNG. ONE SKULL AND IT IS ALL GONE.'
+                    tip: 'Roll again for the next rung. One skull and it is all gone.'
                 })) this.roll();
             } else if (this.phase === 'roll') {
-                g.text('THE BONES ARE TUMBLING...', W / 2, BAR_Y + 15, P.fog, {
+                g.text('The bones are tumbling...', W / 2, BAR_Y + 15, P.fog, {
                     align: 'center'
                 });
             } else {
                 const more = r.hands > 0 && r.cash > 0;
-                if (more && game.button('re', 8, BAR_Y + 6, 150, 26, `AGAIN · ${r.hands} LEFT`, {
+                if (more && game.button('re', 8, BAR_Y + 6, 150, 26, `Again · ${r.hands} left`, {
                     key: ' ',
                     cap: 'SPC',
                     tone: 'gold'
@@ -412,7 +412,7 @@ export class DiceScene {
                     ].slice(0, this.fever ? 4 : 3).map((i)=>this.idleDie(i));
                     audio.select();
                 }
-                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'BACK TO FLOOR' : r.hands <= 0 ? 'DAWN · LEAVE TABLE' : 'BROKE · LEAVE', {
+                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'Back to floor' : r.hands <= 0 ? 'Dawn · Leave table' : 'Broke · Leave', {
                     key: 'escape',
                     cap: 'ESC'
                 })) this.leave();

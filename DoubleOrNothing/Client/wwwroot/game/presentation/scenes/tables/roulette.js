@@ -23,7 +23,7 @@ function buildBets() {
     const bets = [];
     bets.push({
         id: 'n0',
-        label: 'ZERO',
+        label: 'Zero',
         pays: 35,
         rect: [
             BX - 16,
@@ -36,7 +36,7 @@ function buildBets() {
         const n = col * 3 + (3 - row);
         bets.push({
             id: `n${n}`,
-            label: `NUMBER ${n}`,
+            label: `Number ${n}`,
             pays: 35,
             rect: [
                 BX + col * CW,
@@ -47,9 +47,9 @@ function buildBets() {
         });
     }
     const dz = [
-        '1ST 12',
-        '2ND 12',
-        '3RD 12'
+        '1st 12',
+        '2nd 12',
+        '3rd 12'
     ];
     dz.forEach((l, i)=>bets.push({
             id: `d${i}`,
@@ -63,15 +63,15 @@ function buildBets() {
             ]
         }));
     const even = [
-        '1-18',
-        'EVEN',
-        'RED',
-        'BLACK',
-        'ODD',
-        '19-36'
+        ['1-18', '1-18'],
+        ['EVEN', 'Even'],
+        ['RED', 'Red'],
+        ['BLACK', 'Black'],
+        ['ODD', 'Odd'],
+        ['19-36', '19-36']
     ];
-    even.forEach((label, i)=>bets.push({
-            id: `e${label}`,
+    even.forEach(([key, label], i)=>bets.push({
+            id: `e${key}`,
             label,
             pays: 1,
             rect: [
@@ -109,7 +109,7 @@ export class RouletteScene {
     pixAng;
     pixRad;
     quip = {
-        text: 'FAITES VOS JEUX. PLACE YOUR BET ON THE BOARD.',
+        text: 'Faites vos jeux. Place your bet on the board.',
         t: 4
     };
     result = null;
@@ -137,7 +137,7 @@ export class RouletteScene {
         this.game.tutorial('roulette', 'roux', [
             {
                 title: 'CHOOSE YOUR BET',
-                text: 'CLICK A SPOT ON THE BOARD: ONE NUMBER, A DOZEN, OR RED, BLACK, ODD, EVEN, HIGH OR LOW.',
+                text: 'Click a spot on the board: one number, a dozen, or red, black, odd, even, high or low.',
                 rect: [
                     BX - 18,
                     BY - 2,
@@ -147,11 +147,11 @@ export class RouletteScene {
             },
             {
                 title: 'THE PAYOUTS',
-                text: 'EVEN-MONEY BETS PAY 1 TO 1. A DOZEN PAYS 2 TO 1. A SINGLE NUMBER PAYS 35 TO 1. THAT IS YOUR MIRACLE.'
+                text: 'Even-money bets pay 1 to 1. A dozen pays 2 to 1. A single number pays 35 to 1. That is your miracle.'
             },
             {
                 title: 'THE GREEN ZERO',
-                text: 'WHEN THE BALL FINDS ZERO, EVERY OUTSIDE BET LOSES. THAT IS HOW THE HOUSE EATS, MONSIEUR.',
+                text: 'When the ball finds zero, every outside bet loses. That is how the house eats, monsieur.',
                 rect: [
                     BX - 17,
                     BY - 1,
@@ -161,7 +161,7 @@ export class RouletteScene {
             },
             {
                 title: 'SPIN',
-                text: 'SET YOUR STAKE AND SPIN. THE WHEEL HAS NO MEMORY. NEITHER SHOULD YOU.',
+                text: 'Set your stake and spin. The wheel has no memory. Neither should you.',
                 rect: [
                     WX - 2,
                     WY - 2,
@@ -193,7 +193,7 @@ export class RouletteScene {
         this.lastPocket = -1;
         audio.chip(1);
         audio.whoosh();
-        this.say('RIEN NE VA PLUS. NO MORE BETS.');
+        this.say('Rien ne va plus. No more bets.');
     }
     update(dt) {
         this.t += dt;
@@ -232,8 +232,8 @@ export class RouletteScene {
         const payout = game.rules.call('RoulettePayout', bet.id, n);
         const won = payout > 0;
         audio.diceHit(1);
-        const net = game.settle('roulette', won ? this.wager * payout : -this.wager, `${n} ON ${bet.label}`);
-        const name = `${n} ${n === 0 ? 'GREEN' : REDS.has(n) ? 'RED' : 'BLACK'}`;
+        const net = game.settle('roulette', won ? this.wager * payout : -this.wager, `${n} on ${bet.label.toLowerCase()}`);
+        const name = `${n} ${n === 0 ? 'green' : REDS.has(n) ? 'red' : 'black'}`;
         if (won) {
             const big = bet.pays >= 35;
             if (big) {
@@ -243,7 +243,7 @@ export class RouletteScene {
             } else audio.win(bet.pays >= 2);
             game.coinBurst(WX + WS / 2, WY + WS / 2, big ? 120 : 35);
             game.float(`+${money(net)}`, WX + WS / 2, WY + 10, P.amber4);
-            this.say(big ? 'MON DIEU. THE NUMBER. THE ACTUAL NUMBER.' : 'THE WHEEL SMILES ON YOU.');
+            this.say(big ? 'Mon Dieu. The number. The actual number.' : 'The wheel smiles on you.');
             this.result = {
                 title: big ? 'STRAIGHT UP!!' : 'WINNER',
                 sub: `${name} · +${money(net)}`,
@@ -253,7 +253,7 @@ export class RouletteScene {
         } else {
             audio.lose();
             game.shake(3, 0.3);
-            this.say(n === 0 ? 'ZERO. THE HOUSE THANKS YOU.' : 'NOT TONIGHT, MONSIEUR.');
+            this.say(n === 0 ? 'Zero. The house thanks you.' : 'Not tonight, monsieur.');
             this.result = {
                 title: n === 0 ? 'GREEN ZERO' : 'NO LUCK',
                 sub: `${name} · ${money(net)}`,
@@ -329,7 +329,7 @@ export class RouletteScene {
         g.rect(bx - 1, by - 1, 3, 3, P.bone);
         g.px(bx - 1, by - 1, '#ffffff');
         g.px(WX + WS / 2, WY - 2, P.amber4);
-        game.tip('rw-wheel', WX, WY, WS, WS, 'A EUROPEAN WHEEL: 37 POCKETS, ONE GREEN ZERO. EVERY POCKET IS EQUALLY LIKELY.');
+        game.tip('rw-wheel', WX, WY, WS, WS, 'A European wheel: 37 pockets, one green zero. Every pocket is equally likely.');
         for (const b of this.bets){
             const [x, y, w, h] = b.rect;
             const n = b.id.startsWith('n') ? Number(b.id.slice(1)) : -1;
@@ -339,7 +339,7 @@ export class RouletteScene {
             if (b.id === 'eBLACK') body = P.ink1;
             const sel = this.sel?.id === b.id;
             const hover = this.phase === 'bet' && game.hot(x, y, w, h, `rb-${b.id}`);
-            game.tip(`rbt-${b.id}`, x, y, w, h, `${b.label}: PAYS ${b.pays} TO 1. ${b.pays === 35 ? 'A ONE IN 37 SHOT.' : b.pays === 2 ? 'TWELVE NUMBERS COVERED.' : 'EIGHTEEN NUMBERS. ZERO LOSES.'}`);
+            game.tip(`rbt-${b.id}`, x, y, w, h, `${b.label}: pays ${b.pays} to 1. ${b.pays === 35 ? 'A one in 37 shot.' : b.pays === 2 ? 'Twelve numbers covered.' : 'Eighteen numbers. Zero loses.'}`);
             g.rect(x, y, w, h, hover ? P.ink3 : body);
             g.frame(x, y, w, h, P.green3);
             const label = n >= 0 ? String(n) : b.label;
@@ -363,7 +363,7 @@ export class RouletteScene {
         g.text('YOUR BET', BX - 16, 112, P.green3, {
             size: 'sm'
         });
-        g.text(this.sel ? `${this.sel.label} · PAYS ${this.sel.pays} TO 1` : 'CLICK THE BOARD', BX - 16, 120, P.amber4);
+        g.text(this.sel ? `${this.sel.label} · Pays ${this.sel.pays} to 1` : 'Click the board', BX - 16, 120, P.amber4);
         g.text('LAST SPINS', BX - 16, 136, P.green3, {
             size: 'sm'
         });
@@ -376,7 +376,7 @@ export class RouletteScene {
                 size: 'sm'
             });
         });
-        game.tip('rw-hist', BX - 16, 134, 200, 22, 'RECENT RESULTS. THEY MEAN NOTHING. THE WHEEL HAS NO MEMORY.');
+        game.tip('rw-hist', BX - 16, 134, 200, 22, 'Recent results. They mean nothing. The wheel has no memory.');
         if (this.phase === 'done' && this.resultN >= 0) {
             const c = colorOf(this.resultN);
             g.disc(WX + WS / 2, WY + WS / 2, 11, c === P.ink0 ? P.ink2 : c);
@@ -384,28 +384,28 @@ export class RouletteScene {
                 align: 'center'
             });
         }
-        if (this.quip.t > 0) g.alpha(clamp(this.quip.t * 3, 0, 1), ()=>bubble(g, 62, 172, `ROUX: ${this.quip.text}`, 108));
+        if (this.quip.t > 0) g.alpha(clamp(this.quip.t * 3, 0, 1), ()=>bubble(g, 62, 172, `Roux: ${this.quip.text}`, 108));
         if (this.phase === 'bet') {
             this.bet = betRail(game, this.bet);
-            if (game.button('spin', 302, BAR_Y + 5, 76, 28, 'SPIN', {
+            if (game.button('spin', 302, BAR_Y + 5, 76, 28, 'Spin', {
                 key: ' ',
                 cap: 'SPC',
                 tone: 'gold',
                 disabled: !this.sel || this.bet <= 0 || r.hands <= 0,
-                tip: this.sel ? `SPIN THE WHEEL. A WIN ON ${this.sel.label} PAYS ${money(this.bet * (this.sel.pays + 1))}.` : 'PICK A BET ON THE BOARD FIRST.'
+                tip: this.sel ? `Spin the wheel. A win on ${this.sel.label.toLowerCase()} pays ${money(this.bet * (this.sel.pays + 1))}.` : 'Pick a bet on the board first.'
             })) this.spin();
-            if (game.button('leave', 4, 16, 54, 11, 'LEAVE', {
+            if (game.button('leave', 4, 16, 54, 11, 'Leave', {
                 key: 'escape',
                 cap: 'ESC'
             })) this.leave();
         } else {
             barBase(g);
-            if (this.phase === 'spin') g.text('THE BALL IS IN THE WHEEL...', W / 2, BAR_Y + 15, P.fog, {
+            if (this.phase === 'spin') g.text('The ball is in the wheel...', W / 2, BAR_Y + 15, P.fog, {
                 align: 'center'
             });
             else {
                 const more = r.hands > 0 && r.cash > 0;
-                if (more && game.button('re', 8, BAR_Y + 6, 150, 26, `AGAIN · ${r.hands} LEFT`, {
+                if (more && game.button('re', 8, BAR_Y + 6, 150, 26, `Again · ${r.hands} left`, {
                     key: ' ',
                     cap: 'SPC',
                     tone: 'gold'
@@ -415,7 +415,7 @@ export class RouletteScene {
                     this.result = null;
                     audio.select();
                 }
-                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'BACK TO FLOOR' : r.hands <= 0 ? 'DAWN · LEAVE' : 'BROKE · LEAVE', {
+                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'Back to floor' : r.hands <= 0 ? 'Dawn · Leave' : 'Broke · Leave', {
                     key: 'escape',
                     cap: 'ESC'
                 })) this.leave();

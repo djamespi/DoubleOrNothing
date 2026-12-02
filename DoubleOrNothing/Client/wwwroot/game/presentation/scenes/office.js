@@ -37,14 +37,14 @@ export class OfficeScene {
         const r = this.game.run;
         const vig = r.vigDue;
         if (this.mode === 'visit') {
-            if (r.cash >= r.debt) return `WELL, WELL. THAT LOOKS LIKE ${money(r.debt)} IN YOUR POCKET. CARE TO MAKE AN OLD MAN HAPPY?`;
-            return `BACK SO SOON? YOU STILL HAVE ${r.hands} HANDS. PAY SOME PRINCIPAL NOW AND MY VIG SHRINKS. OR WALK OUT AND PLAY.`;
+            if (r.cash >= r.debt) return `Well, well. That looks like ${money(r.debt)} in your pocket. Care to make an old man happy?`;
+            return `Back so soon? You still have ${r.hands} hands. Pay some principal now and my vig shrinks. Or walk out and play.`;
         }
         if (r.night >= r.maxNights) {
-            return r.cash >= r.debt ? 'FIFTH DAWN. YOU ACTUALLY DID IT. PUT IT ON THE DESK.' : `FIFTH DAWN. I NEED ${money(r.debt)}. YOU HAVE ${money(r.cash)}. DO THE ARITHMETIC.`;
+            return r.cash >= r.debt ? 'Fifth dawn. You actually did it. Put it on the desk.' : `Fifth dawn. I need ${money(r.debt)}. You have ${money(r.cash)}. Do the arithmetic.`;
         }
-        if (r.cash >= vig) return `SUN'S UP. MY VIG IS ${money(vig)}. ANYTHING EXTRA YOU GIVE ME COMES OFF THE PRINCIPAL.`;
-        return `SUN'S UP, AND YOU ARE ${money(vig - r.cash)} SHORT. THAT IS A PROBLEM FOR ONE OF US.`;
+        if (r.cash >= vig) return `Sun's up. My vig is ${money(vig)}. Anything extra you give me comes off the principal.`;
+        return `Sun's up, and you are ${money(vig - r.cash)} short. That is a problem for one of us.`;
     }
     toDawn() {
         this.mode = 'dawn';
@@ -92,7 +92,7 @@ export class OfficeScene {
         const pay = this.game.change('payPrincipal', null, n);
         if (pay <= 0) return;
         audio.coins(6);
-        this.game.float(`-${money(pay)} DEBT`, 312, 60, P.green4);
+        this.game.float(`-${money(pay)} debt`, 312, 60, P.green4);
         if (this.game.run.ending === 'free') this.win();
     }
     win() {
@@ -149,21 +149,21 @@ export class OfficeScene {
             });
         };
         const vig = r.vigDue;
-        row(0, 'CASH', money(r.cash), P.green2);
-        row(1, 'DEBT', money(r.debt), P.red2);
+        row(0, 'Cash', money(r.cash), P.green2);
+        row(1, 'Debt', money(r.debt), P.red2);
         if (this.mode === 'dawn') {
-            row(2, r.night >= r.maxNights ? 'DUE NOW' : 'VIG DUE', money(vig), P.red2);
+            row(2, r.night >= r.maxNights ? 'Due now' : 'Vig due', money(vig), P.red2);
             if (r.night < r.maxNights) {
-                row(3, 'EXTRA PAID', money(this.extra), P.green2);
+                row(3, 'Extra paid', money(this.extra), P.green2);
                 const left = r.cash - vig - this.extra;
-                row(4, 'YOU KEEP', left >= 0 ? money(left) : '---', left >= 0 ? P.ink1 : P.red2);
-                row(5, 'DEBT AFTER', money(r.debt - this.extra), P.red2);
-                row(6, 'NEXT VIG', r.night + 1 >= r.maxNights ? 'ALL OF IT' : money(this.game.rules.vigFor(r.night + 1, r.debt - this.extra)), P.wood2);
+                row(4, 'You keep', left >= 0 ? money(left) : '---', left >= 0 ? P.ink1 : P.red2);
+                row(5, 'Debt after', money(r.debt - this.extra), P.red2);
+                row(6, 'Next vig', r.night + 1 >= r.maxNights ? 'All of it' : money(this.game.rules.vigFor(r.night + 1, r.debt - this.extra)), P.wood2);
             }
         } else {
-            row(2, 'TONIGHT VIG', money(vig), P.red2);
-            row(3, 'HANDS LEFT', String(r.hands));
-            row(4, 'NIGHTS LEFT', String(r.maxNights - r.night));
+            row(2, "Tonight's vig", money(vig), P.red2);
+            row(3, 'Hands left', String(r.hands));
+            row(4, 'Nights left', String(r.maxNights - r.night));
         }
         const paid = 1 - r.debt / r.startDebt;
         g.rect(x + 6, y + 98, w - 12, 4, P.paperDim);
@@ -174,7 +174,7 @@ export class OfficeScene {
         const r = game.run;
         const y = BAR_Y + 4;
         if (r.cash >= r.debt) {
-            if (game.button('payall', 8, y, 200, 30, `PAY IT ALL · ${money(r.debt)}`, {
+            if (game.button('payall', 8, y, 200, 30, `Pay it all · ${money(r.debt)}`, {
                 key: ' ',
                 cap: 'SPC',
                 tone: 'gold',
@@ -193,18 +193,18 @@ export class OfficeScene {
                 tone: 'green',
                 disabled: r.cash < 500
             })) this.payPrincipal(500);
-            if (game.button('payc', 120, y, 74, 13, 'ALL CASH', {
+            if (game.button('payc', 120, y, 74, 13, 'All cash', {
                 key: '3',
                 tone: 'green',
                 disabled: r.cash <= 0
             })) this.payPrincipal(r.cash);
-            game.g.text('PAY TOWARD PRINCIPAL', 8, y + 19, P.slate);
+            game.g.text('Pay toward principal', 8, y + 19, P.slate);
         }
-        if (game.button('endn', 214, y, 84, 30, 'END NIGHT', {
+        if (game.button('endn', 214, y, 84, 30, 'End night', {
             key: 'n',
             tone: 'red'
         })) this.toDawn();
-        if (game.button('back', 304, y, 74, 30, 'FLOOR', {
+        if (game.button('back', 304, y, 74, 30, 'Floor', {
             key: 'escape',
             cap: 'ESC'
         })) this.back();
@@ -226,7 +226,7 @@ export class OfficeScene {
                     this.extra = Math.max(0, this.extra - 50);
                     audio.chip(0.9);
                 }
-                game.g.text('EXTRA', 54, y + 6, P.slate, {
+                game.g.text('Extra', 54, y + 6, P.slate, {
                     align: 'center'
                 });
                 game.g.text(money(this.extra), 54, y + 17, P.green4, {
@@ -240,7 +240,7 @@ export class OfficeScene {
                     this.extra = Math.min(room, this.extra + 50);
                     audio.chip(1.1);
                 }
-                if (game.button('max', 106, y, 40, 30, 'MAX', {
+                if (game.button('max', 106, y, 40, 30, 'Max', {
                     key: 'x',
                     disabled: this.extra >= room
                 })) {
@@ -248,7 +248,7 @@ export class OfficeScene {
                     audio.chip(1.2);
                 }
             }
-            const label = final ? `SETTLE ${money(r.debt)} & WALK FREE` : `PAY ${money(vig + this.extra)} & SLEEP`;
+            const label = final ? `Settle ${money(r.debt)} & walk free` : `Pay ${money(vig + this.extra)} & sleep`;
             if (game.button('pay', 152, y, 226, 30, label, {
                 key: ' ',
                 cap: 'SPC',
@@ -266,7 +266,7 @@ export class OfficeScene {
         } else {
             const left = r.heirlooms.filter((h)=>!h.pawned);
             if (left.length && !final) {
-                if (game.button('give', 8, y, 220, 30, `HAND OVER ${left[0].name}`, {
+                if (game.button('give', 8, y, 220, 30, `Hand over ${left[0].name.toLowerCase()}`, {
                     key: ' ',
                     cap: 'SPC',
                     tone: 'green'
@@ -274,10 +274,10 @@ export class OfficeScene {
                     const h = left[0];
                     game.change('dawnPawn', h.id);
                     audio.stamp();
-                    game.say(`VANE POCKETS THE ${h.name}. +${money(h.value)}`);
+                    game.say(`Vane pockets the ${h.name.toLowerCase()}. +${money(h.value)}`);
                 }
             }
-            if (game.button('cant', left.length && !final ? 234 : 8, y, left.length && !final ? 144 : 370, 30, "I CAN'T PAY", {
+            if (game.button('cant', left.length && !final ? 234 : 8, y, left.length && !final ? 144 : 370, 30, "I can't pay", {
                 key: 'escape',
                 cap: 'ESC',
                 tone: 'red'

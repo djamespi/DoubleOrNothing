@@ -22,7 +22,7 @@ export class BlackjackScene {
     dealer = [];
     timers = [];
     quip = {
-        text: 'PLACE YOUR STAKE, DARLING.',
+        text: 'Place your stake, darling.',
         t: 4
     };
     result = null;
@@ -37,7 +37,7 @@ export class BlackjackScene {
         this.game.tutorial('blackjack', 'solange', [
             {
                 title: 'PLACE YOUR STAKE',
-                text: 'CLICK THE CHIPS OR PRESS 1-5 TO BUILD YOUR BET. CLEAR TAKES IT BACK. ALL IN BETS EVERYTHING.',
+                text: 'Click the chips or press 1-5 to build your bet. Clear takes it back. All in bets everything.',
                 rect: [
                     90,
                     180,
@@ -47,7 +47,7 @@ export class BlackjackScene {
             },
             {
                 title: 'THE GOAL',
-                text: 'GET CLOSER TO 21 THAN ME WITHOUT GOING OVER. FACE CARDS COUNT 10. ACES COUNT 1 OR 11.',
+                text: 'Get closer to 21 than me without going over. Face cards count 10. Aces count 1 or 11.',
                 rect: [
                     96,
                     44,
@@ -57,11 +57,11 @@ export class BlackjackScene {
             },
             {
                 title: 'YOUR MOVES',
-                text: 'HIT TAKES A CARD. STAND ENDS YOUR TURN. DOUBLE DOUBLES THE BET FOR ONE LAST CARD. FOLD GIVES UP HALF.'
+                text: 'Hit takes a card. Stand ends your turn. Double doubles the bet for one last card. Fold gives up half.'
             },
             {
                 title: 'PAYOUTS',
-                text: 'A WIN PAYS EVEN MONEY. A NATURAL 21 PAYS 3 TO 2. I STAND ON 17. DEAL WHEN READY, DARLING.',
+                text: 'A win pays even money. A natural 21 pays 3 to 2. I stand on 17. Deal when ready, darling.',
                 rect: [
                     302,
                     182,
@@ -139,7 +139,7 @@ export class BlackjackScene {
         this.draw1('d', true, 0.18);
         this.draw1('p', true, 0.36);
         this.draw1('d', false, 0.54);
-        this.say('CARDS IN THE AIR.');
+        this.say('Cards in the air.');
         this.after(1.0, ()=>{
             const p = this.game.rules.hand(this.player);
             const dl = this.game.rules.hand(this.dealer);
@@ -169,7 +169,7 @@ export class BlackjackScene {
     stand() {
         this.phase = 'dealer';
         this.reveal();
-        this.say("LET'S SEE WHAT SLEEPS UNDER THE FELT.");
+        this.say("Let's see what sleeps under the felt.");
         const step = ()=>{
             const d = this.game.rules.hand(this.dealer).n;
             if (d < 17) {
@@ -191,7 +191,7 @@ export class BlackjackScene {
         this.wager *= 2;
         audio.chip(1.2);
         audio.chip(1.05);
-        this.say('DOUBLE DOWN? BOLD. OR DESPERATE.');
+        this.say('Double down? Bold. Or desperate.');
         this.phase = 'dealer';
         this.draw1('p', true, 0);
         this.after(0.45, ()=>{
@@ -220,19 +220,19 @@ export class BlackjackScene {
             game.coinBurst(70, 150, kind === 'natural' ? 60 : 30);
             game.float(`+${money(net)}`, 70, 128, P.amber4);
             if (kind === 'natural') game.flash(P.amber4, 0.12);
-            this.say(kind === 'natural' ? 'A NATURAL. THE BOSS WILL HEAR ABOUT THIS.' : 'CLEAN NERVE. TAKE YOUR CHIPS.');
+            this.say(kind === 'natural' ? 'A natural. The boss will hear about this.' : 'Clean nerve. Take your chips.');
         } else if (net < 0) {
             audio.lose();
             game.shake(kind === 'bust' ? 4 : 3, 0.3);
             game.float(money(net), 70, 128, P.red3);
-            this.say(kind === 'bust' ? 'GREEDY FINGERS BURN FAST.' : kind === 'surrender' ? 'SMART ANIMALS SLIP THE SNARE.' : 'THE HOUSE REMEMBERS ITS ARITHMETIC.');
+            this.say(kind === 'bust' ? 'Greedy fingers burn fast.' : kind === 'surrender' ? 'Smart animals slip the snare.' : 'The house remembers its arithmetic.');
         } else {
             audio.push();
-            this.say('EVEN INK. NOBODY BLEEDS.');
+            this.say('Even ink. Nobody bleeds.');
         }
         this.result = {
             title: titles[kind],
-            sub: net === 0 ? 'STAKE RETURNED' : `${net > 0 ? '+' : ''}${money(net)}`,
+            sub: net === 0 ? 'Stake returned' : `${net > 0 ? '+' : ''}${money(net)}`,
             c: net > 0 ? P.amber4 : net < 0 ? P.red3 : P.pale,
             t: 0
         };
@@ -309,10 +309,10 @@ export class BlackjackScene {
             const k = (x - W / 2) / (W / 2 - 40);
             g.px(x, 96 - Math.round((1 - k * k) * 6), P.green3);
         }
-        g.text('BLACKJACK PAYS 3 TO 2', W / 2, 92, P.green3, {
+        g.text('Blackjack pays 3 to 2', W / 2, 92, P.green3, {
             align: 'center'
         });
-        g.text('DEALER STANDS ON ALL 17S', W / 2, 152, P.green2, {
+        g.text('Dealer stands on all 17s', W / 2, 152, P.green2, {
             align: 'center'
         });
         for(let x = 0; x < W; x++){
@@ -328,14 +328,14 @@ export class BlackjackScene {
         g.rect(SHOE.x - 2, SHOE.y + 26, 32, 10, P.wood2);
         g.disc(70, 152, 15, P.green2);
         g.disc(70, 152, 13, P.green1);
-        g.text('BET', 70, 131, P.green3, {
+        g.text('Bet', 70, 131, P.green3, {
             align: 'center'
         });
         const shown = this.phase === 'bet' ? this.bet : this.wager;
         if (shown > 0) drawChipStack(g, 70, 154, shown);
-        game.tip('bj-bet', 52, 128, 36, 42, `YOUR BET: ${money(shown)}. A WIN PAYS EVEN MONEY, A NATURAL PAYS 3 TO 2.`);
-        game.tip('bj-shoe', SHOE.x - 4, SHOE.y - 2, 36, 40, 'THE SHOE. FOUR DECKS, RESHUFFLED WHEN IT RUNS LOW.');
-        game.tip('bj-dealer', 160, 15, 64, 24, 'MADAME SOLANGE. SHE MUST DRAW UNTIL SHE HAS 17 OR MORE.');
+        game.tip('bj-bet', 52, 128, 36, 42, `Your bet: ${money(shown)}. A win pays even money, a natural pays 3 to 2.`);
+        game.tip('bj-shoe', SHOE.x - 4, SHOE.y - 2, 36, 40, 'The shoe. Four decks, reshuffled when it runs low.');
+        game.tip('bj-dealer', 160, 15, 64, 24, 'Madame Solange. She must draw until she has 17 or more.');
         for (const c of this.dealer)this.drawCard(g, c);
         for (const c of this.player)this.drawCard(g, c);
         if (this.dealer.length && this.dealer[0].t >= 1) {
@@ -351,14 +351,14 @@ export class BlackjackScene {
         if (this.quip.t > 0) g.alpha(clamp(this.quip.t * 3, 0, 1), ()=>bubble(g, 326, 92, this.quip.text, 96));
         if (this.phase === 'bet') {
             this.bet = betRail(game, this.bet);
-            if (game.button('deal', 302, BAR_Y + 5, 76, 28, 'DEAL', {
+            if (game.button('deal', 302, BAR_Y + 5, 76, 28, 'Deal', {
                 key: ' ',
                 cap: 'SPC',
                 tone: 'gold',
                 disabled: this.bet <= 0 || r.hands <= 0,
-                tip: 'DEAL THE CARDS. COSTS ONE CANDLE.'
+                tip: 'Deal the cards. Costs one candle.'
             })) this.deal();
-            if (game.button('leave', 6, 20, 54, 13, 'LEAVE', {
+            if (game.button('leave', 6, 20, 54, 13, 'Leave', {
                 key: 'escape',
                 cap: 'ESC'
             })) this.leave();
@@ -366,48 +366,48 @@ export class BlackjackScene {
             barBase(g);
             if (this.phase === 'play') {
                 const canDouble = this.player.length === 2 && r.cash >= this.wager * 2;
-                if (game.button('hit', 8, BAR_Y + 6, 70, 26, 'HIT', {
+                if (game.button('hit', 8, BAR_Y + 6, 70, 26, 'Hit', {
                     key: 'h',
                     tone: 'green',
-                    tip: 'TAKE ANOTHER CARD. GO OVER 21 AND YOU BUST.'
+                    tip: 'Take another card. Go over 21 and you bust.'
                 })) this.hit();
-                if (game.button('stand', 84, BAR_Y + 6, 70, 26, 'STAND', {
+                if (game.button('stand', 84, BAR_Y + 6, 70, 26, 'Stand', {
                     key: 's',
                     tone: 'gold',
-                    tip: 'KEEP YOUR HAND. THE DEALER PLAYS HERS.'
+                    tip: 'Keep your hand. The dealer plays hers.'
                 })) this.stand();
-                if (game.button('dbl', 160, BAR_Y + 6, 70, 26, 'DOUBLE', {
+                if (game.button('dbl', 160, BAR_Y + 6, 70, 26, 'Double', {
                     key: 'd',
                     tone: 'red',
                     disabled: !canDouble,
-                    tip: 'DOUBLE YOUR BET, TAKE EXACTLY ONE MORE CARD, THEN STAND.'
+                    tip: 'Double your bet, take exactly one more card, then stand.'
                 })) this.double();
-                if (game.button('sur', 236, BAR_Y + 6, 66, 26, 'FOLD', {
+                if (game.button('sur', 236, BAR_Y + 6, 66, 26, 'Fold', {
                     key: 'f',
                     disabled: this.player.length !== 2,
-                    tip: 'SURRENDER. GIVE UP NOW AND GET HALF YOUR BET BACK.'
+                    tip: 'Surrender. Give up now and get half your bet back.'
                 })) {
                     this.reveal();
                     this.finish('surrender');
                 }
                 const hole = this.dealer[1];
                 if (r.charms.sleeve > 0 && hole && !hole.up && !hole.peek) {
-                    if (game.button('peek', 308, BAR_Y + 6, 70, 26, 'PEEK', {
+                    if (game.button('peek', 308, BAR_Y + 6, 70, 26, 'Peek', {
                         key: 'p',
                         tone: 'dark',
                         pulse: true,
-                        tip: `MARKED SLEEVE (${r.charms.sleeve} LEFT). SNEAK A LOOK AT THE HIDDEN CARD.`
+                        tip: `Marked Sleeve (${r.charms.sleeve} left). Sneak a look at the hidden card.`
                     })) {
                         hole.peek = true;
                         game.change('useCharm', 'sleeve');
                         audio.sparkle();
-                        this.say('CAREFUL WHERE YOUR EYES WANDER...');
+                        this.say('Careful where your eyes wander...');
                     }
                     g.sprite(icon('sleeve'), 312, BAR_Y + 16);
                 }
             } else if (this.phase === 'done') {
                 const more = r.hands > 0 && r.cash > 0;
-                if (more && game.button('again', 8, BAR_Y + 6, 150, 26, `AGAIN · ${r.hands} LEFT`, {
+                if (more && game.button('again', 8, BAR_Y + 6, 150, 26, `Again · ${r.hands} left`, {
                     key: ' ',
                     cap: 'SPC',
                     tone: 'gold'
@@ -419,12 +419,12 @@ export class BlackjackScene {
                     this.result = null;
                     audio.select();
                 }
-                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'BACK TO FLOOR' : r.hands <= 0 ? 'DAWN · LEAVE TABLE' : 'BROKE · LEAVE', {
+                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'Back to floor' : r.hands <= 0 ? 'Dawn · Leave table' : 'Broke · Leave', {
                     key: 'escape',
                     cap: 'ESC'
                 })) this.leave();
             } else {
-                g.text(this.phase === 'dealer' ? 'MADAME SOLANGE DRAWS...' : 'DEALING...', W / 2, BAR_Y + 15, P.fog, {
+                g.text(this.phase === 'dealer' ? 'Madame Solange draws...' : 'Dealing...', W / 2, BAR_Y + 15, P.fog, {
                     align: 'center'
                 });
             }

@@ -7,11 +7,11 @@ import { banner } from '../../overlays.js';
 import { money } from '../../game-catalog.js';
 import { FloorScene } from '../floor.js';
 const NAMES = [
-    'SEWER KING',
-    'LITTLE NICKY',
-    'BOOTLEG',
-    'MADAME FUR',
-    'TWO-TOES'
+    'Sewer King',
+    'Little Nicky',
+    'Bootleg',
+    'Madame Fur',
+    'Two-Toes'
 ];
 const SADDLE = [
     P.red2,
@@ -48,7 +48,7 @@ export class RatsScene {
     leader = -1;
     squeakT = 0;
     quip = {
-        text: 'PICK A RAT, ANY RAT! FAVOURITES PAY SMALL, LONG SHOTS PAY BIG.',
+        text: 'Pick a rat, any rat! Favourites pay small, long shots pay big.',
         t: 4
     };
     result = null;
@@ -73,7 +73,7 @@ export class RatsScene {
         this.game.tutorial('rats', 'otto', [
             {
                 title: 'PICK A RAT',
-                text: 'CLICK A LANE, OR PRESS Q W E R T, TO BACK ONE OF FIVE RATS.',
+                text: 'Click a lane, or press Q W E R T, to back one of five rats.',
                 rect: [
                     4,
                     LANE_Y - 2,
@@ -83,7 +83,7 @@ export class RatsScene {
             },
             {
                 title: 'READ THE ODDS',
-                text: 'THE NUMBER BY EACH RAT IS WHAT IT PAYS. A 3X FAVOURITE WINS OFTEN. THE 12X LONG SHOT ALMOST NEVER DOES.',
+                text: 'The number by each rat is what it pays. A 3x favourite wins often. The 12x long shot almost never does.',
                 rect: [
                     60,
                     LANE_Y - 2,
@@ -93,7 +93,7 @@ export class RatsScene {
             },
             {
                 title: 'RACE!',
-                text: 'SET YOUR STAKE AND HIT RACE. IF YOUR RAT CROSSES THE LINE FIRST, YOU WIN YOUR STAKE TIMES ITS ODDS.'
+                text: 'Set your stake and hit Race. If your rat crosses the line first, you win your stake times its odds.'
             }
         ]);
     }
@@ -132,7 +132,7 @@ export class RatsScene {
         this.leader = -1;
         audio.chip(1);
         audio.lever();
-        this.call = "AND THEY'RE OFF!";
+        this.call = "And they're off!";
         this.callT = 1.6;
     }
     update(dt) {
@@ -174,9 +174,9 @@ export class RatsScene {
             if (lead !== this.leader && this.raceT > 0.8 && this.raceT < this.rats[this.winner].T - 0.2) {
                 this.leader = lead;
                 this.call = [
-                    `${NAMES[lead]} TAKES THE LEAD!`,
-                    `${NAMES[lead]} SURGES AHEAD!`,
-                    `LOOK AT ${NAMES[lead]} GO!`
+                    `${NAMES[lead]} takes the lead!`,
+                    `${NAMES[lead]} surges ahead!`,
+                    `Look at ${NAMES[lead]} go!`
                 ][Math.floor(Math.random() * 3)];
                 this.callT = 1.4;
             }
@@ -189,27 +189,27 @@ export class RatsScene {
         this.phase = 'done';
         const won = this.pick === this.winner;
         const odds = this.rats[this.pick].odds;
-        this.call = `${NAMES[this.winner]} WINS!`;
+        this.call = `${NAMES[this.winner]} wins!`;
         this.callT = 3;
-        const net = game.settle('rats', game.rules.call('RatProfit', this.wager, odds, won), won ? `${NAMES[this.pick]} WON` : `${NAMES[this.pick]} LOST`);
+        const net = game.settle('rats', game.rules.call('RatProfit', this.wager, odds, won), won ? `${NAMES[this.pick]} won` : `${NAMES[this.pick]} lost`);
         if (won) {
             audio.win(odds >= 5);
             game.coinBurst(FINISH, LANE_Y + this.pick * LANE_H + 10, 30 + odds * 5);
             game.float(`+${money(net)}`, FINISH - 10, LANE_Y + this.pick * LANE_H, P.amber4);
-            this.say(odds >= 8 ? 'A LONG SHOT! THE CROWD IS GOING WILD!' : 'YOUR RAT, YOUR MONEY. NICE.');
+            this.say(odds >= 8 ? 'A long shot! The crowd is going wild!' : 'Your rat, your money. Nice.');
             this.result = {
                 title: 'WINNER!',
-                sub: `${NAMES[this.pick]} AT ${odds}X · +${money(net)}`,
+                sub: `${NAMES[this.pick]} at ${odds}x · +${money(net)}`,
                 c: P.amber4,
                 t: 0
             };
         } else {
             audio.lose();
             game.shake(3, 0.3);
-            this.say(`${NAMES[this.pick]} TRIPPED OVER HIS OWN TAIL.`);
+            this.say(`${NAMES[this.pick]} tripped over his own tail.`);
             this.result = {
                 title: 'LOST BY A WHISKER',
-                sub: `${NAMES[this.winner]} WON · ${money(net)}`,
+                sub: `${NAMES[this.winner]} won · ${money(net)}`,
                 c: P.red3,
                 t: 0
             };
@@ -255,7 +255,7 @@ export class RatsScene {
             const sel = this.pick === i;
             g.rect(90, y, 290, LANE_H - 2, i % 2 ? P.amber0 : P.wood1);
             for(let x = 92; x < 380; x += 9)g.px(x + i % 3, y + 5 + x % 7, P.wood2);
-            const hot = this.phase === 'bet' && game.hot(4, y, 84, LANE_H - 2, `lane${i}`, `${NAMES[i]}: PAYS ${this.rats[i].odds}X. ABOUT ${Math.round(100 / this.rats[i].odds / this.rats.reduce((a, b)=>a + 1 / b.odds, 0))}% TO WIN. CLICK TO BACK.`);
+            const hot = this.phase === 'bet' && game.hot(4, y, 84, LANE_H - 2, `lane${i}`, `${NAMES[i]}: pays ${this.rats[i].odds}x. About ${Math.round(100 / this.rats[i].odds / this.rats.reduce((a, b)=>a + 1 / b.odds, 0))}% to win. Click to back.`);
             g.rect(4, y, 84, LANE_H - 2, sel ? P.amber1 : hot ? P.ink3 : P.ink1);
             if (sel) g.frame(4, y, 84, LANE_H - 2, P.amber3);
             g.rect(8, y + 5, 9, 9, SADDLE[i]);
@@ -297,7 +297,7 @@ export class RatsScene {
         g.text('>', this.rats[this.pick].x - 16, py - 1, P.amber4, {
             size: 'sm'
         });
-        const caption = this.callT > 0 ? this.call : this.quip.t > 0 ? `OTTO: ${this.quip.text}` : '';
+        const caption = this.callT > 0 ? this.call : this.quip.t > 0 ? `Otto: ${this.quip.text}` : '';
         if (caption) {
             const cw = Math.min(290, measure(caption, 1, 'sm') + 14);
             const ccx = Math.round(clamp(W / 2 + 44, 90 + cw / 2, W - cw / 2 - 2));
@@ -310,25 +310,25 @@ export class RatsScene {
         if (this.phase === 'bet') {
             this.bet = betRail(game, this.bet);
             const o = this.rats[this.pick].odds;
-            if (game.button('race', 302, BAR_Y + 5, 76, 28, 'RACE', {
+            if (game.button('race', 302, BAR_Y + 5, 76, 28, 'Race', {
                 key: ' ',
                 cap: 'SPC',
                 tone: 'gold',
                 disabled: this.bet <= 0 || r.hands <= 0,
-                tip: `START THE RACE. ${NAMES[this.pick]} PAYS ${money(this.bet * o)} IF IT WINS.`
+                tip: `Start the race. ${NAMES[this.pick]} pays ${money(this.bet * o)} if it wins.`
             })) this.race();
-            if (game.button('leave', 4, 18, 54, 13, 'LEAVE', {
+            if (game.button('leave', 4, 18, 54, 13, 'Leave', {
                 key: 'escape',
                 cap: 'ESC'
             })) this.leave();
         } else {
             barBase(g);
-            if (this.phase === 'race') g.text(`YOUR RAT: ${NAMES[this.pick]} (${this.rats[this.pick].odds}X)`, W / 2, BAR_Y + 15, P.amber4, {
+            if (this.phase === 'race') g.text(`Your rat: ${NAMES[this.pick]} (${this.rats[this.pick].odds}x)`, W / 2, BAR_Y + 15, P.amber4, {
                 align: 'center'
             });
             else {
                 const more = r.hands > 0 && r.cash > 0;
-                if (more && game.button('re', 8, BAR_Y + 6, 150, 26, `AGAIN · ${r.hands} LEFT`, {
+                if (more && game.button('re', 8, BAR_Y + 6, 150, 26, `Again · ${r.hands} left`, {
                     key: ' ',
                     cap: 'SPC',
                     tone: 'gold'
@@ -339,7 +339,7 @@ export class RatsScene {
                     this.rats = this.fresh();
                     audio.select();
                 }
-                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'BACK TO FLOOR' : r.hands <= 0 ? 'DAWN · LEAVE' : 'BROKE · LEAVE', {
+                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'Back to floor' : r.hands <= 0 ? 'Dawn · Leave' : 'Broke · Leave', {
                     key: 'escape',
                     cap: 'ESC'
                 })) this.leave();

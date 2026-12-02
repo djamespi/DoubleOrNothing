@@ -6,7 +6,7 @@ The game's title screen reads **Double Or NOTHING?**. This reference was reconst
 
 The player owes the syndicate $5,000 after taking out loans to keep up with rent and interest. On a rainy night, Mr. Vane's men bring the player to a locked underground casino. Vane provides a $250 stake and gives the player five nights to pay off the debt. Clearing the ledger is the only way out.
 
-The opening menu offers **Sign the Ledger**, **Skip the Story**, and a music toggle. The story moves through the apartment and rising bills, the encounter on 4th Street, Vane's office, the signed note, the locked stairs, and a view of the floor.
+The opening menu offers **Sign the ledger**, **Skip the story**, and a music toggle. The story moves through the apartment and rising bills, the encounter on 4th Street, Vane's office, the signed note, the locked stairs, and a view of the floor.
 
 ## Run and economy
 
@@ -14,7 +14,7 @@ The opening menu offers **Sign the Ledger**, **Skip the Story**, and a music tog
 - Mr. Vane collects a dawn vig. Its base is $200, $400, $700, and $1,000 on nights one through four. The game scales those amounts by the remaining share of the original debt, applies a 40% ratio floor, rounds to the nearest $25, and enforces a $50 minimum. On night five the entire remaining debt is due.
 - The player can pay principal in the office during the night or add principal to an eligible dawn payment. Principal payments lower future vigs. Paying the debt in full ends the run immediately. Paying the vig allows the next night and replenishes the candles.
 - Profit multipliers depend on the streak before the current win. Two previous wins pay 1.15×, three pay 1.3×, and four or more pay 1.5×. A loss breaks the streak. A push preserves it.
-- Stakes use $10, $25, $50, $100, and $500 chips, with Clear and All In controls. Stakes stay within available cash. The HUD shows the night, candles, cash, streak, debt, and vig.
+- Stakes use $10, $25, $50, $100, and $500 chips, with Clear and All in controls. Stakes stay within available cash. The HUD shows the night, candles, cash, streak, debt, and vig.
 
 ## Casino floor
 
@@ -45,6 +45,8 @@ Isaac buys Father's Watch ($200), Wedding Band ($350), and Coupe Keys ($500). Ea
 **The Ledger Burns** shows a dry sunrise when the debt is paid. **Ink in the Red** shows a different explanation for bankruptcy, a missed vig, or an unpaid debt at the deadline. The summary includes nights reached, hands played, biggest win, best streak, heirlooms kept, and remaining cash or debt.
 
 ## Art, sound, and persistence
+
+Dialogue, tutorials, tooltips, and controls use sentence case. Scene titles, signs, and result headlines use capitals.
 
 The game uses a 384 × 216 pixel canvas scaled to fit the window at 16:9. The UI uses a restrained noir palette and a hand-drawn bitmap font with uppercase and lowercase at both its 7-pixel and 5-pixel sizes. Amber marks light and chips, red marks debt and danger, and green and teal appear on felt and account controls. Backgrounds, portraits, card faces, dice, slot symbols, rain, and effects are drawn in code. Web Audio synthesizes the chip-jazz soundtrack, rain, voices, and game sounds after a user gesture.
 

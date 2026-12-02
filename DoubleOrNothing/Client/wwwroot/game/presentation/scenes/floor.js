@@ -24,62 +24,62 @@ const QUIPS = {
         '...'
     ],
     bar: [
-        'WHAT ARE YOU DRINKING? LUCK?',
-        'I SELL THINGS THAT HELP. QUIETLY.',
-        'VANE DOES NOT CHECK SLEEVES.'
+        'What are you drinking? Luck?',
+        'I sell things that help. Quietly.',
+        'Vane does not check sleeves.'
     ],
     blackjack: [
-        'SIT, DARLING. TWENTY-ONE IS A SHORT WALK.',
-        'THE CARDS LIKE A STEADY HAND.',
-        'I PAY THREE TO TWO ON A NATURAL.'
+        'Sit, darling. Twenty-one is a short walk.',
+        'The cards like a steady hand.',
+        'I pay three to two on a natural.'
     ],
     slots: [
-        '*CLINK* *WHIRR*',
-        'THE CROWN JACKPOT KEEPS GROWING...',
-        'THREE CROWNS. JUST ONCE.'
+        '*Clink* *whirr*',
+        'The Crown jackpot keeps growing...',
+        'Three crowns. Just once.'
     ],
     dice: [
-        'ROLL THE BONES! AVOID THE EYE!',
-        'THIRTEEN TIMES YOUR MONEY, PAL!',
-        'GREED IS GOOD. UNTIL IT ISNT.'
+        'Roll the bones! Avoid the eye!',
+        'Thirteen times your money, pal!',
+        "Greed is good. Until it isn't."
     ],
     hilo: [
-        'HIGHER OR LOWER, HONEY? SIMPLE.',
-        'EVERY RIGHT CALL, THE POT GROWS.',
-        'QUIT WHILE YOU ARE PRETTY.'
+        'Higher or lower, honey? Simple.',
+        'Every right call, the pot grows.',
+        'Quit while you are pretty.'
     ],
     rats: [
-        'PICK A RAT, ANY RAT!',
-        'TWO-TOES IS DUE. I CAN FEEL IT.',
-        'LONG SHOTS PAY TWELVE TO ONE!'
+        'Pick a rat, any rat!',
+        'Two-Toes is due. I can feel it.',
+        'Long shots pay twelve to one!'
     ],
     roulette: [
-        'ROUGE OU NOIR, MONSIEUR?',
-        'ONE NUMBER. THIRTY-FIVE TO ONE.',
-        'THE WHEEL HAS NO MEMORY.'
+        'Rouge ou noir, monsieur?',
+        'One number. Thirty-five to one.',
+        'The wheel has no memory.'
     ],
     pawn: [
-        'EVERYTHING HAS A PRICE, FRIEND.',
-        'I BUY MEMORIES. CHEAP.',
-        'NO REFUNDS. NO QUESTIONS.'
+        'Everything has a price, friend.',
+        'I buy memories. Cheap.',
+        'No refunds. No questions.'
     ],
     door: [
-        'THE BOSS IS BUSY.',
-        'KNOCK WHEN YOU GOT HIS MONEY.',
+        'The boss is busy.',
+        'Knock when you got his money.',
         '...'
     ]
 };
 const SPOT_TIPS = {
-    stairs: 'THE WAY OUT. CHAINED FROM OUTSIDE UNTIL THE DEBT IS PAID.',
-    bar: "SAL'S BAR. BUY ONE-USE CHARMS THAT BEND THE ODDS AT THE TABLES.",
+    stairs: 'The way out. Chained from outside until the debt is paid.',
+    bar: "Sal's bar. Buy one-use charms that bend the odds at the tables.",
     blackjack: gameSpec('blackjack').blurb,
     slots: gameSpec('slots').blurb,
     dice: gameSpec('dice').blurb,
     hilo: gameSpec('hilo').blurb,
     rats: gameSpec('rats').blurb,
     roulette: gameSpec('roulette').blurb,
-    pawn: "ISAAC'S PAWN CAGE. SELL YOUR HEIRLOOMS FOR EMERGENCY CASH.",
-    door: "MR. VANE'S OFFICE. PAY DEBT EARLY, OR FACE HIM AT DAWN."
+    pawn: "Isaac's pawn cage. Sell your heirlooms for emergency cash.",
+    door: "Mr. Vane's office. Pay debt early, or face him at dawn."
 };
 export class FloorScene {
     game;
@@ -112,7 +112,7 @@ export class FloorScene {
         audio.rain(0.35, true);
         const r = this.game.run;
         if (this.newNight) this.game.after(500, ()=>audio.unlock());
-        else if (r.hands <= 0) this.game.say('DAWN IS COMING. MR. VANE IS WAITING.');
+        else if (r.hands <= 0) this.game.say('Dawn is coming. Mr. Vane is waiting.');
     }
     newest() {
         const r = this.game.run;
@@ -128,7 +128,7 @@ export class FloorScene {
         const r = game.run;
         this.pendingUse = null;
         if (id === 'stairs') {
-            this.bark('door', 'CHAINED FROM OUTSIDE. NOBODY LEAVES UNTIL THE LEDGER IS CLEAN.');
+            this.bark('door', 'Chained from outside. Nobody leaves until the ledger is clean.');
             audio.chain();
             return;
         }
@@ -150,13 +150,13 @@ export class FloorScene {
         if (!isTable(id)) return;
         if (!unlocked(r, id)) {
             audio.deny();
-            this.bark(id, `ROPED OFF. ${gameSpec(id).name} OPENS ON NIGHT ${gameSpec(id).night}.`);
+            this.bark(id, `Roped off. ${gameSpec(id).name} opens on night ${gameSpec(id).night}.`);
             return;
         }
         if (!this.canPlay()) {
             audio.deny();
-            if (r.hands <= 0) this.bark(id, 'TABLES ARE CLOSED. DAWN IS COMING. GO SEE THE BOSS.');
-            else this.bark(id, 'NO CHIPS, NO SEAT. TRY THE PAWN CAGE.');
+            if (r.hands <= 0) this.bark(id, 'Tables are closed. Dawn is coming. Go see the boss.');
+            else this.bark(id, 'No chips, no seat. Try the pawn cage.');
             return;
         }
         audio.select();
@@ -181,16 +181,16 @@ export class FloorScene {
     }
     label(id) {
         const r = this.game.run;
-        if (isTable(id)) return unlocked(r, id) ? `PLAY ${gameSpec(id).name}` : `CLOSED · OPENS NIGHT ${gameSpec(id).night}`;
+        if (isTable(id)) return unlocked(r, id) ? `Play ${gameSpec(id).name}` : `Closed · Opens night ${gameSpec(id).night}`;
         switch(id){
             case 'stairs':
-                return 'TRY THE EXIT';
+                return 'Try the exit';
             case 'bar':
-                return "SAL'S BAR · CHARMS";
+                return "Sal's bar · Charms";
             case 'pawn':
-                return 'PAWN CAGE';
+                return 'Pawn cage';
             default:
-                return r.hands <= 0 ? 'FACE MR. VANE · DAWN' : r.cash >= r.debt ? 'PAY OFF THE DEBT' : "VANE'S OFFICE";
+                return r.hands <= 0 ? 'Face Mr. Vane · Dawn' : r.cash >= r.debt ? 'Pay off the debt' : "Vane's office";
         }
     }
     update(dt) {
@@ -208,7 +208,7 @@ export class FloorScene {
             game.tutorial('floor', 'vane', [
                 {
                     title: 'WELCOME TO THE FLOOR',
-                    text: 'WALK WITH A/D OR THE ARROW KEYS, OR CLICK THE FLOOR. PRESS E, OR CLICK A TABLE, TO SIT DOWN.',
+                    text: 'Walk with A/D or the arrow keys, or click the floor. Press E, or click a table, to sit down.',
                     rect: [
                         Math.round(this.px - this.cam) - 14,
                         168,
@@ -218,7 +218,7 @@ export class FloorScene {
                 },
                 {
                     title: 'THE CANDLES',
-                    text: 'YOU GET SIX HANDS A NIGHT. EVERY ROUND YOU PLAY BURNS ONE CANDLE. NO CANDLES, NO TABLES.',
+                    text: 'You get six hands a night. Every round you play burns one candle. No candles, no tables.',
                     rect: [
                         66,
                         1,
@@ -228,7 +228,7 @@ export class FloorScene {
                 },
                 {
                     title: 'THE DEBT AND THE VIG',
-                    text: 'THE RED NUMBER IS WHAT YOU OWE. AT DAWN I TAKE MY VIG. PAY EARLY AND THE VIG SHRINKS.',
+                    text: 'The red number is what you owe. At dawn I take my vig. Pay early and the vig shrinks.',
                     rect: [
                         206,
                         1,
@@ -238,11 +238,11 @@ export class FloorScene {
                 },
                 {
                     title: 'A NEW TABLE EACH NIGHT',
-                    text: 'TWO TABLES ARE OPEN TONIGHT. ONE MORE OPENS EVERY NIGHT. ROPED-OFF TABLES ARE STILL CLOSED.'
+                    text: 'Two tables are open tonight. One more opens every night. Roped-off tables are still closed.'
                 },
                 {
                     title: 'SAL AND ISAAC',
-                    text: "SAL'S BAR SELLS ONE-USE CHARMS. ISAAC'S PAWN CAGE BUYS YOUR HEIRLOOMS WHEN YOU RUN DRY.",
+                    text: "Sal's bar sells one-use charms. Isaac's pawn cage buys your heirlooms when you run dry.",
                     rect: [
                         78,
                         40,
@@ -252,17 +252,17 @@ export class FloorScene {
                 },
                 {
                     title: 'MY DOOR',
-                    text: 'MY OFFICE IS AT THE FAR END. KNOCK TO PAY DEBT EARLY. WHEN THE CANDLES ARE OUT, YOU COME SEE ME.'
+                    text: 'My office is at the far end. Knock to pay debt early. When the candles are out, you come see me.'
                 },
                 {
                     title: 'ONE LAST THING',
-                    text: 'HOLD YOUR CURSOR STILL OVER ANYTHING FOR A MOMENT AND YOU WILL LEARN WHAT IT DOES. NOW GO.'
+                    text: 'Hold your cursor still over anything for a moment and you will learn what it does. Now go.'
                 }
             ]);
         }
         if (r.cash <= 0 && r.heirlooms.every((h)=>h.pawned) && !this.menu) {
             this.doomT += dt;
-            if (this.doomT > 0.1 && this.doomT - dt <= 0.1) this.bark('door', 'BROKE AND NOTHING LEFT TO SELL. THE BOSS WANTS A WORD.');
+            if (this.doomT > 0.1 && this.doomT - dt <= 0.1) this.bark('door', 'Broke and nothing left to sell. The boss wants a word.');
             if (this.doomT > 2.6) {
                 game.change('end', 'bankrupt');
                 game.go(()=>new EndingScene(game));
@@ -366,7 +366,7 @@ export class FloorScene {
                 align: 'center'
             });
             const locked = isTable(id) && !unlocked(r, id);
-            const tip = locked ? `${gameSpec(id).name}: CLOSED UNTIL NIGHT ${gameSpec(id).night}. ${SPOT_TIPS[id]}` : SPOT_TIPS[id];
+            const tip = locked ? `${gameSpec(id).name}: Closed until night ${gameSpec(id).night}. ${SPOT_TIPS[id]}` : SPOT_TIPS[id];
             game.tip(`spot-${id}`, x - 26, 40, 52, 160, tip);
         }
         const sx = Math.round(this.px - this.cam);
@@ -398,7 +398,7 @@ export class FloorScene {
             g.rect(mx + SPOTS[id] / WORLD_W * mw, 19, 2, 3, c);
         }
         g.rect(mx + this.px / WORLD_W * mw - 1, 17, 3, 7, P.bone);
-        game.tip('minimap', mx, 16, mw, 9, 'MAP OF THE FLOOR. GOLD MARKS ARE OPEN TABLES, GREY ONES ARE CLOSED. THE RED MARK IS VANE.');
+        game.tip('minimap', mx, 16, mw, 9, 'Map of the floor. Gold marks are open tables, grey ones are closed. The red mark is Vane.');
         if (this.menu === 'shop') this.drawShop(g);
         if (this.menu === 'pawn') this.drawPawn(g);
         if (this.nightCard > 0) this.drawNightCard(g);
@@ -418,7 +418,7 @@ export class FloorScene {
                 shadow: P.amber0
             });
             const vig = r.vigDue;
-            const sub = r.night >= r.maxNights ? `FINAL NIGHT · THE FULL ${money(r.debt)} IS DUE AT DAWN` : `${r.handsPerNight} HANDS · ${money(vig)} VIG DUE AT DAWN`;
+            const sub = r.night >= r.maxNights ? `Final night · The full ${money(r.debt)} is due at dawn` : `${r.handsPerNight} hands · ${money(vig)} vig due at dawn`;
             g.text(sub, W / 2, 86, P.bone, {
                 align: 'center'
             });
@@ -427,7 +427,7 @@ export class FloorScene {
             g.text(head, W / 2, 104, flash || r.night === 1 ? P.amber4 : P.amber2, {
                 align: 'center'
             });
-            const names = fresh.map((f)=>f.name).join('  +  ');
+            const names = fresh.map((table)=>table.name.toUpperCase()).join('  +  ');
             const nw = measure(names, 2) + 20;
             g.rect(W / 2 - nw / 2, 114, nw, 20, P.red1);
             g.frame(W / 2 - nw / 2, 114, nw, 20, P.amber3);
@@ -436,12 +436,12 @@ export class FloorScene {
                 align: 'center',
                 shadow: P.red0
             });
-            const blurb = r.night === 1 ? 'ONE NEW TABLE OPENS EVERY NIGHT.' : fresh[0]?.blurb ?? '';
+            const blurb = r.night === 1 ? 'One new table opens every night.' : fresh[0]?.blurb ?? '';
             g.text(blurb, W / 2, 142, P.fog, {
                 align: 'center',
                 size: 'sm'
             });
-            g.text(`${GAMES.filter((x)=>x.night <= r.night).length} OF 6 TABLES OPEN`, W / 2, 152, P.slate, {
+            g.text(`${GAMES.filter((x)=>x.night <= r.night).length} of 6 tables open`, W / 2, 152, P.slate, {
                 align: 'center',
                 size: 'sm'
             });
@@ -463,7 +463,7 @@ export class FloorScene {
         wrap(quote, w - 124, 'sm').forEach((l, i)=>g.text(l, x + 62, y + 22 + i * 7, P.pale, {
                 size: 'sm'
             }));
-        if (this.game.button('close', x + w - 52, y + 6, 46, 13, 'CLOSE', {
+        if (this.game.button('close', x + w - 52, y + 6, 46, 13, 'Close', {
             key: 'escape',
             cap: 'ESC'
         })) {
@@ -479,7 +479,7 @@ export class FloorScene {
     drawShop(g) {
         const game = this.game;
         const r = game.run;
-        const { x, y, w } = this.menuFrame(g, 'sal', "SAL'S BACK SHELF", 'CHARMS FOR THE DESPERATE. ONE USE EACH. VANE NEVER CHECKS SLEEVES... MOSTLY.');
+        const { x, y, w } = this.menuFrame(g, 'sal', "SAL'S BACK SHELF", 'Charms for the desperate. One use each. Vane never checks sleeves... mostly.');
         CHARMS.forEach((c, i)=>{
             const ry = y + 60 + i * 30;
             g.rect(x + 6, ry, w - 12, 27, i % 2 ? P.ink1 : P.ink2);
@@ -493,24 +493,24 @@ export class FloorScene {
             if (owned) g.text(`X${owned}`, x + w - 92, ry + 10, P.amber3, {
                 align: 'right'
             });
-            game.tip(`charm-${c.id}`, x + 6, ry, w - 100, 27, `${c.name}: ${c.desc} WORKS AT ${c.where}.`);
+            game.tip(`charm-${c.id}`, x + 6, ry, w - 100, 27, `${c.name}: ${c.desc} Works at ${c.where}.`);
             if (game.button(`buy${c.id}`, x + w - 84, ry + 7, 72, 14, money(c.cost), {
                 key: String(i + 1),
                 tone: 'gold',
                 disabled: r.cash < c.cost,
-                tip: `BUY FOR ${money(c.cost)}. PRESS ${i + 1}.`
+                tip: `Buy for ${money(c.cost)}. Press ${i + 1}.`
             })) {
                 game.change('buyCharm', c.id);
                 audio.sparkle();
                 audio.chip();
-                game.say(`${c.name} TUCKED AWAY`);
+                game.say(`${c.name} tucked away`);
             }
         });
     }
     drawPawn(g) {
         const game = this.game;
         const r = game.run;
-        const { x, y, w } = this.menuFrame(g, 'isaac', "ISAAC'S CAGE", 'I GIVE CASH FOR THE THINGS YOU SWORE YOU WOULD NEVER SELL. NO REFUNDS, FRIEND.');
+        const { x, y, w } = this.menuFrame(g, 'isaac', "ISAAC'S CAGE", 'I give cash for the things you swore you would never sell. No refunds, friend.');
         r.heirlooms.forEach((h, i)=>{
             const ry = y + 62 + i * 38;
             g.rect(x + 6, ry, w - 12, 34, h.pawned ? P.ink1 : P.ink2);
@@ -521,8 +521,8 @@ export class FloorScene {
                     size: 'sm'
                 });
             });
-            game.tip(`heir-${h.id}`, x + 6, ry, w - 100, 34, h.pawned ? `${h.name}: ALREADY SOLD. ISAAC DOES NOT GIVE REFUNDS.` : `${h.name}: WORTH ${money(h.value)} TO ISAAC. ONCE IT IS GONE, IT IS GONE.`);
-            if (h.pawned) g.text('SOLD', x + w - 48, ry + 13, P.red3, {
+            game.tip(`heir-${h.id}`, x + 6, ry, w - 100, 34, h.pawned ? `${h.name}: Already sold. Isaac does not give refunds.` : `${h.name}: Worth ${money(h.value)} to Isaac. Once it is gone, it is gone.`);
+            if (h.pawned) g.text('Sold', x + w - 48, ry + 13, P.red3, {
                 align: 'center'
             });
             else if (game.button(`pawn${h.id}`, x + w - 84, ry + 10, 72, 14, `+${money(h.value)}`, {
@@ -532,7 +532,7 @@ export class FloorScene {
                 game.change('pawn', h.id);
                 audio.stamp();
                 audio.coins(8);
-                game.say(`${h.name} IS GONE. +${money(h.value)}`);
+                game.say(`${h.name} is gone. +${money(h.value)}`);
             }
         });
     }

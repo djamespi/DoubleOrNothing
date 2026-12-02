@@ -70,7 +70,7 @@ export class SlotsScene {
         this.game.tutorial('slots', 'sal', [
             {
                 title: 'PULL THE LEVER',
-                text: 'SET YOUR STAKE, THEN PULL THE LEVER OR PRESS SPACE. EVERY PULL COSTS ONE CANDLE.',
+                text: 'Set your stake, then pull the lever or press Space. Every pull costs one candle.',
                 rect: [
                     270,
                     40,
@@ -80,7 +80,7 @@ export class SlotsScene {
             },
             {
                 title: 'THE PAYLINE',
-                text: 'ONLY THE MIDDLE ROW COUNTS. THREE OF A KIND PAYS BIG. ANY PAIR PAYS A LITTLE.',
+                text: 'Only the middle row counts. Three of a kind pays big. Any pair pays a little.',
                 rect: [
                     REEL_X[0] - 6,
                     WIN_Y - 4,
@@ -90,11 +90,11 @@ export class SlotsScene {
             },
             {
                 title: 'HOLD AND RESPIN',
-                text: 'AFTER A SPIN, HOLD THE REELS YOU LIKE AND RESPIN THE REST ONCE, FOR HALF YOUR STAKE. GREAT FOR CHASING THE THIRD MATCH.'
+                text: 'After a spin, hold the reels you like and respin the rest once, for half your stake. Great for chasing the third match.'
             },
             {
                 title: 'THE JACKPOT',
-                text: 'EVERY SPIN FEEDS THE JACKPOT. THREE CROWNS PAY 50X PLUS THE WHOLE POT.',
+                text: 'Every spin feeds the jackpot. Three crowns pay 50x plus the whole pot.',
                 rect: [
                     6,
                     20,
@@ -200,7 +200,7 @@ export class SlotsScene {
         const ev = this.game.rules.slots(this.idx().map(wrapI), this.wager, r.jackpot);
         const cost = this.wager + (this.respun ? this.respinCost : 0);
         const profit = ev.pay - cost;
-        const label = ev.kind === 'jackpot' ? 'JACKPOT' : ev.kind === 'three' ? `3 ${PAY[ev.sym].name}` : ev.kind === 'two' ? `2 ${PAY[ev.sym].name}` : 'NOTHING';
+        const label = ev.kind === 'jackpot' ? 'Jackpot' : ev.kind === 'three' ? `3 ${PAY[ev.sym].name.toLowerCase()}` : ev.kind === 'two' ? `2 ${PAY[ev.sym].name.toLowerCase()}` : 'Nothing';
         if (ev.kind === 'jackpot') game.change('resetJackpot');
         const net = game.settle('slots', profit, label);
         this.lastPay = ev.pay;
@@ -232,7 +232,7 @@ export class SlotsScene {
             audio.push();
             this.result = {
                 title: 'SMALL MERCY',
-                sub: `${label} PAID ${money(ev.pay)} · NET ${money(net)}`,
+                sub: `${label} paid ${money(ev.pay)} · Net ${money(net)}`,
                 c: P.pale,
                 t: 0
             };
@@ -306,7 +306,7 @@ export class SlotsScene {
         g.text('JACKPOT', MX, 52, P.fog, {
             align: 'center'
         });
-        game.tip('jp', MX - 60, 24, 120, 36, 'THE PROGRESSIVE JACKPOT. EVERY SPIN ADDS TO IT. THREE CROWNS TAKE IT ALL.');
+        game.tip('jp', MX - 60, 24, 120, 36, 'The progressive jackpot. Every spin adds to it. Three crowns take it all.');
         g.rect(cx0 + 8, 61, 128, 2, P.amber2);
         g.rect(REEL_X[0] - 5, WIN_Y - 4, 3 * REEL_W + 18, WIN_H + 8, P.ink0);
         this.reels.forEach((rl, i)=>this.drawReel(g, rl, i));
@@ -318,10 +318,10 @@ export class SlotsScene {
             this.reels.forEach((rl, i)=>{
                 const x = REEL_X[i];
                 if (!this.respun) {
-                    if (game.button(`hold${i}`, x, 132, REEL_W, 12, rl.held ? 'HELD' : 'HOLD', {
+                    if (game.button(`hold${i}`, x, 132, REEL_W, 12, rl.held ? 'Held' : 'Hold', {
                         key: String(i + 1),
                         tone: rl.held ? 'gold' : 'dark',
-                        tip: 'LOCK THIS REEL SO IT STAYS PUT ON THE RESPIN.'
+                        tip: 'Lock this reel so it stays put on the respin.'
                     })) {
                         rl.held = !rl.held;
                         audio.select();
@@ -330,11 +330,11 @@ export class SlotsScene {
                 if (r.charms.magnet > 0) {
                     if (game.button(`up${i}`, x, 146, 16, 11, '▲', {
                         tone: 'red',
-                        tip: 'BRASS MAGNET: PULL THE SYMBOL BELOW UP ONTO THE LINE.'
+                        tip: 'Brass Magnet: pull the symbol below up onto the line.'
                     })) this.nudge(i, -1);
                     if (game.button(`dn${i}`, x + 18, 146, 16, 11, '▼', {
                         tone: 'red',
-                        tip: 'BRASS MAGNET: PULL THE SYMBOL ABOVE DOWN ONTO THE LINE.'
+                        tip: 'Brass Magnet: pull the symbol above down onto the line.'
                     })) this.nudge(i, 1);
                 }
             });
@@ -344,7 +344,7 @@ export class SlotsScene {
             if (this.phase === 'done' && this.lastPay > 0) for(let i = 0; i < 9; i++)g.rect(cx0 + 38 + i * 8, 147 - i % 2, 6, 3, P.amber3);
         }
         g.rect(cx0 + 4, 160, 136, 14, P.amber1);
-        g.text('HOLD & RESPIN · ONE PER SPIN', MX, 164, P.amber0, {
+        g.text('Hold & respin · One per spin', MX, 164, P.amber0, {
             align: 'center'
         });
         const lx = cx0 + 150;
@@ -357,7 +357,7 @@ export class SlotsScene {
         g.rect(Math.round(ex), Math.min(100, ey), 2, Math.abs(100 - ey), P.pale);
         g.disc(ex + 1, ey, 5, P.red2);
         g.disc(ex, ey - 1, 2, P.red4);
-        const leverHot = this.phase === 'bet' && this.bet > 0 && game.hot(lx - 8, 40, 22, 80, 'lever', 'THE LEVER. CLICK IT TO SPIN. SO MUCH MORE SATISFYING THAN A BUTTON.');
+        const leverHot = this.phase === 'bet' && this.bet > 0 && game.hot(lx - 8, 40, 22, 80, 'lever', 'The lever. Click it to spin. So much more satisfying than a button.');
         if (leverHot) g.alpha(0.4, ()=>g.disc(ex + 1, ey, 8, P.amber3));
         if (leverHot && game.input.pressed) {
             game.input.consume();
@@ -383,30 +383,30 @@ export class SlotsScene {
             g.text(`${PAY[s].two}`, 96, y + 6, P.fog, {
                 align: 'center'
             });
-            game.tip(`pay-${s}`, 8, y, 94, 18, `${PAY[s].name}: THREE ON THE LINE PAY ${PAY[s].three}X${s === 'crown' ? ' PLUS THE JACKPOT' : ''}. TWO PAY ${PAY[s].two}X.`);
+            game.tip(`pay-${s}`, 8, y, 94, 18, `${PAY[s].name}: three on the line pay ${PAY[s].three}x${s === 'crown' ? ' plus the jackpot' : ''}. Two pay ${PAY[s].two}x.`);
         });
         g.panel(284, 20, 94, 156, P.ink0, P.ink3, P.ink2);
         const info = this.phase === 'hold' ? [
-            'LOCK REELS',
-            'THEN RESPIN',
-            `FOR ${money(this.respinCost)}`,
+            'Lock reels',
+            'then respin',
+            `for ${money(this.respinCost)}`,
             '',
-            r.charms.magnet > 0 ? 'OR NUDGE WITH' : 'ANY PAIR PAYS.',
-            r.charms.magnet > 0 ? 'THE MAGNET ▲▼' : 'CHASE THE 3RD!'
+            r.charms.magnet > 0 ? 'Or nudge with' : 'Any pair pays.',
+            r.charms.magnet > 0 ? 'the magnet ▲▼' : 'Chase the 3rd!'
         ] : [
-            'PULL THE LEVER',
-            'OR PRESS SPACE.',
+            'Pull the lever',
+            'or press Space.',
             '',
-            'ANY PAIR PAYS.',
-            'THREE CROWNS',
-            'WIN THE POT.'
+            'Any pair pays.',
+            'Three crowns',
+            'win the pot.'
         ];
         info.forEach((l, i)=>g.text(l, 331, 30 + i * 10, i < 2 ? P.bone : P.fog, {
                 align: 'center'
             }));
         if (r.charms.magnet > 0) {
             g.sprite(icon('magnet'), 300, 150);
-            g.text(`MAGNET X${r.charms.magnet}`, 312, 151, P.red4);
+            g.text(`Magnet x${r.charms.magnet}`, 312, 151, P.red4);
         }
         const ev = this.game.rules.slots(this.idx().map(wrapI), this.wager || this.bet, r.jackpot);
         if (this.phase === 'hold') {
@@ -420,13 +420,13 @@ export class SlotsScene {
         }
         if (this.phase === 'bet') {
             this.bet = betRail(game, this.bet);
-            if (game.button('spin', 302, BAR_Y + 5, 76, 28, 'SPIN', {
+            if (game.button('spin', 302, BAR_Y + 5, 76, 28, 'Spin', {
                 key: ' ',
                 cap: 'SPC',
                 tone: 'gold',
                 disabled: this.bet <= 0 || r.hands <= 0
             })) this.pull();
-            if (game.button('leave', 6, 160, 54, 13, 'LEAVE', {
+            if (game.button('leave', 6, 160, 54, 13, 'Leave', {
                 key: 'escape',
                 cap: 'ESC'
             })) this.leave();
@@ -434,11 +434,11 @@ export class SlotsScene {
             barBase(g);
             if (this.phase === 'hold') {
                 const canRespin = !this.respun && this.reels.some((x)=>x.held) && this.reels.some((x)=>!x.held) && r.cash >= this.wager + this.respinCost;
-                if (game.button('take', 8, BAR_Y + 6, 176, 26, ev.pay > 0 ? `COLLECT ${money(ev.pay)}` : 'TAKE THE LOSS', {
+                if (game.button('take', 8, BAR_Y + 6, 176, 26, ev.pay > 0 ? `Collect ${money(ev.pay)}` : 'Take the loss', {
                     key: 'c',
                     tone: ev.pay > 0 ? 'green' : 'dark'
                 })) this.collect();
-                if (game.button('respin', 190, BAR_Y + 6, 186, 26, this.respun ? 'RESPIN USED' : `RESPIN ${money(this.respinCost)}`, {
+                if (game.button('respin', 190, BAR_Y + 6, 186, 26, this.respun ? 'Respin used' : `Respin ${money(this.respinCost)}`, {
                     key: ' ',
                     cap: 'SPC',
                     tone: 'red',
@@ -450,12 +450,12 @@ export class SlotsScene {
                     this.spin();
                 }
             } else if (this.phase === 'spin') {
-                g.text(this.suspense ? 'COME ON... COME ON...' : 'THE DRUMS ARE SPINNING...', W / 2, BAR_Y + 15, this.suspense ? P.amber4 : P.fog, {
+                g.text(this.suspense ? 'Come on... Come on...' : 'The drums are spinning...', W / 2, BAR_Y + 15, this.suspense ? P.amber4 : P.fog, {
                     align: 'center'
                 });
             } else {
                 const more = r.hands > 0 && r.cash > 0;
-                if (more && game.button('re', 8, BAR_Y + 6, 150, 26, `AGAIN · ${r.hands} LEFT`, {
+                if (more && game.button('re', 8, BAR_Y + 6, 150, 26, `Again · ${r.hands} left`, {
                     key: ' ',
                     cap: 'SPC',
                     tone: 'gold'
@@ -465,7 +465,7 @@ export class SlotsScene {
                     this.result = null;
                     audio.select();
                 }
-                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'BACK TO FLOOR' : r.hands <= 0 ? 'DAWN · LEAVE' : 'BROKE · LEAVE', {
+                if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'Back to floor' : r.hands <= 0 ? 'Dawn · Leave' : 'Broke · Leave', {
                     key: 'escape',
                     cap: 'ESC'
                 })) this.leave();
