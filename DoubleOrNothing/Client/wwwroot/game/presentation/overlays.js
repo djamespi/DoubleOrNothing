@@ -1,5 +1,5 @@
 import { audio } from '../engine/audio.js';
-import { BODY_LINE_HEIGHT, OVERLAY_FONT_SIZE, OVERLAY_LINE_HEIGHT, measure, wrap } from '../engine/font.js';
+import { BODY_LINE_HEIGHT, measure, wrap } from '../engine/font.js';
 import { H, W, clamp } from '../engine/gfx.js';
 import { P } from '../engine/palette.js';
 import { portrait } from './art.js';
@@ -69,8 +69,8 @@ export class Tutorial {
         const low = s.rect ? s.rect[1] + s.rect[3] / 2 > H / 2 : true;
         const pw = 322;
         const textInset = this.who ? 58 : 8;
-        const lines = wrap(s.text, pw - textInset - 8, OVERLAY_FONT_SIZE);
-        const ph = Math.max(56, 30 + lines.length * OVERLAY_LINE_HEIGHT);
+        const lines = wrap(s.text, pw - textInset - 8);
+        const ph = Math.max(56, 30 + lines.length * BODY_LINE_HEIGHT);
         const px = Math.round(W / 2 - pw / 2);
         const py = low && s.rect ? 22 : H - ph - 8;
         g.alpha(k, ()=>{
@@ -81,17 +81,14 @@ export class Tutorial {
                 g.sprite(portrait(this.who, game.t), px + 4, py + 4);
             }
             g.text(s.title, tx, py + 6, P.amber3);
-            lines.forEach((line, i)=>g.text(line, tx, py + 17 + i * OVERLAY_LINE_HEIGHT, P.bone, {
-                size: OVERLAY_FONT_SIZE
-            }));
+            lines.forEach((line, i)=>g.text(line, tx, py + 17 + i * BODY_LINE_HEIGHT, P.bone));
             g.text(`${this.i + 1}/${this.steps.length}`, px + pw - 6, py + 6, P.slate, {
                 align: 'right',
                 size: 'sm'
             });
             const hint = this.i + 1 < this.steps.length ? 'Click · Next    ESC · Skip' : 'Click · Got it';
             if (Math.sin(game.t * 5) > -0.4) g.text(hint, px + pw - 6, py + ph - 11, P.amber4, {
-                align: 'right',
-                size: OVERLAY_FONT_SIZE
+                align: 'right'
             });
         });
     }
@@ -169,8 +166,8 @@ export class Dialogue {
         const textInset = hasP ? 58 : 10;
         const tx = x + textInset;
         const textTop = l.who ? 16 : 9;
-        const lines = wrap(l.text, w - textInset - 14, OVERLAY_FONT_SIZE);
-        const h = Math.max(46, textTop + lines.length * OVERLAY_LINE_HEIGHT + 5);
+        const lines = wrap(l.text, w - textInset - 14);
+        const h = Math.max(46, textTop + lines.length * BODY_LINE_HEIGHT + 5);
         const py = y ?? H - h - 6;
         g.panel(x, py, w, h, P.ink0, P.ink3, P.ink2);
         if (hasP) {
@@ -187,9 +184,7 @@ export class Dialogue {
         let remaining = this.shown;
         for (const [i, line] of lines.entries()) {
             if (remaining <= 0) break;
-            g.text(line.slice(0, remaining), tx, py + textTop + i * OVERLAY_LINE_HEIGHT, P.bone, {
-                size: OVERLAY_FONT_SIZE
-            });
+            g.text(line.slice(0, remaining), tx, py + textTop + i * BODY_LINE_HEIGHT, P.bone);
             remaining -= line.length + 1;
         }
         if (!this.typing && Math.sin(t * 8) > -0.3) {
