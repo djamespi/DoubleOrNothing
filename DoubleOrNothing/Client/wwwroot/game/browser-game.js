@@ -1,6 +1,7 @@
 import { audio } from "./engine/audio.js";
 import { Gfx } from "./engine/gfx.js";
 import { GameRules } from "./dotnet-game-rules.js";
+import { Checkpoints } from "./persistence/checkpoints.js";
 import { configure } from "./presentation/game-catalog.js";
 
 const sessions = new WeakMap();
@@ -18,7 +19,9 @@ export async function start(canvas, session) {
         import("./presentation/game-loop.js"),
         import("./presentation/scenes/title.js")
     ]);
-    const game = new Game(new Gfx(context), rules, current => new TitleScene(current));
+    const saves = new Checkpoints();
+    void saves.refresh();
+    const game = new Game(new Gfx(context), rules, current => new TitleScene(current), saves);
     game.input.onFirstGesture = () => audio.init();
     const detach = game.input.attach(canvas);
     let frame;

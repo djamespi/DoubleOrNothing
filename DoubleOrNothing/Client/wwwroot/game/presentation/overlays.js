@@ -32,7 +32,7 @@ export class Tutorial {
         this.t += dt;
         const inp = game.input;
         if (this.t < 0.35) return;
-        if (inp.key('escape')) {
+        if (inp.key('s')) {
             this.finish();
             audio.back();
             return;
@@ -86,7 +86,7 @@ export class Tutorial {
                 align: 'right',
                 size: 'sm'
             });
-            const hint = this.i + 1 < this.steps.length ? 'Click · Next    ESC · Skip' : 'Click · Got it';
+            const hint = this.i + 1 < this.steps.length ? 'Click · Next    S · Skip' : 'Click · Got it';
             if (Math.sin(game.t * 5) > -0.4) g.text(hint, px + pw - 6, py + ph - 11, P.amber4, {
                 align: 'right'
             });

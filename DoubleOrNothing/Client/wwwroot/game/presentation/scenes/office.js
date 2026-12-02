@@ -82,7 +82,7 @@ export class OfficeScene {
             return;
         }
         if (!this.dlg.done) this.dlg.update(dt, this.game);
-        else if (this.game.input.key('escape') && this.mode === 'visit') this.back();
+        else if (this.game.input.key('l') && this.mode === 'visit') this.back();
     }
     back() {
         audio.door();
@@ -205,8 +205,7 @@ export class OfficeScene {
             tone: 'red'
         })) this.toDawn();
         if (game.button('back', 304, y, 74, 30, 'Floor', {
-            key: 'escape',
-            cap: 'ESC'
+            key: 'l',
         })) this.back();
     }
     dawnControls() {
@@ -278,8 +277,7 @@ export class OfficeScene {
                 }
             }
             if (game.button('cant', left.length && !final ? 234 : 8, y, left.length && !final ? 144 : 370, 30, "I can't pay", {
-                key: 'escape',
-                cap: 'ESC',
+                key: 'f',
                 tone: 'red'
             })) {
                 game.change('end', final ? 'deadline' : 'missed');

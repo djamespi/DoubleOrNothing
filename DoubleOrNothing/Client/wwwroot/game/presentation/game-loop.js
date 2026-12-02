@@ -7,6 +7,7 @@ import { icon } from './art.js';
 import { drawButton } from './button-view.js';
 import { money } from './game-catalog.js';
 import { Tutorial, seenTutorial } from './overlays.js';
+import { MENU_BUTTON, PauseMenu } from './pause-menu.js';
 export class Game {
     g;
     input = new Input();
@@ -37,14 +38,20 @@ export class Game {
     tipMx = 0;
     tipMy = 0;
     tut = null;
-    constructor(g, rules, first){
+    pause = new PauseMenu();
+    checkpoint = null;
+    constructor(g, rules, first, saves){
         this.g = g;
         this.rules = rules;
+        this.saves = saves;
         this.scene = first(this);
         this.scene.enter?.();
     }
     go(factory) {
         if (this.transDir !== 0) return;
+        this.pause.close();
+        this.tut = null;
+        this.timers.clear();
         this.pending = factory;
         this.transDir = 1;
         audio.whoosh();
@@ -98,8 +105,25 @@ export class Game {
         ], 2.6);
     }
     frame(dt) {
-        this.t += dt;
         this.cursor = 'default';
+        const input = this.input;
+        if (this.scene.hud && this.transDir === 0 && !this.pause.busy &&
+            (input.key('escape') || (input.pressed && input.over(...MENU_BUTTON)))) {
+            input.consume();
+            if (this.pause.open) {
+                audio.back();
+                this.pause.close();
+            } else {
+                this.pause.show(this);
+            }
+        }
+        if (this.pause.open) {
+            this.pause.draw(this);
+            input.setCursor(this.cursor);
+            input.endFrame();
+            return;
+        }
+        this.t += dt;
         this.shownCash += (this.run.cash - this.shownCash) * Math.min(1, dt * 6);
         if (Math.abs(this.run.cash - this.shownCash) < 1) this.shownCash = this.run.cash;
         if (this.tut && this.transDir === 0) {
@@ -107,7 +131,17 @@ export class Game {
             if (this.tut.done) this.tut = null;
             this.input.consume();
         }
-        if (this.transDir === 0) this.scene.update(dt);
+        if (this.transDir === 0) {
+            for (const timer of [...this.timers]) {
+                timer.remaining -= dt;
+                if (timer.remaining <= 0) {
+                    this.timers.delete(timer);
+                    timer.action();
+                }
+                if (this.transDir !== 0) break;
+            }
+            if (this.transDir === 0) this.scene.update(dt);
+        }
         if (this.transDir !== 0) {
             this.trans = clamp(this.trans + this.transDir * dt * 3.2, 0, 1);
             if (this.transDir === 1 && this.trans >= 1) {
@@ -119,7 +153,6 @@ export class Game {
                 this.transDir = -1;
             } else if (this.transDir === -1 && this.trans <= 0) this.transDir = 0;
         }
-        this.input.setCursor(this.cursor);
         if (!this.hoverSeen) this.hoverId = null;
         this.hoverSeen = false;
         if (this.input.key('m')) {
@@ -186,6 +219,7 @@ export class Game {
             g.dither(0, 0, W, H, P.ink0, lv);
             if (this.trans > 0.95) g.rect(0, 0, W, H, P.ink0);
         }
+        this.input.setCursor(this.cursor);
         this.input.endFrame();
     }
     tip(id, x, y, w, h, text) {
@@ -265,10 +299,10 @@ export class Game {
         g.rect(264, 6, Math.round(44 * paid), 3, P.amber3);
         g.frame(263, 5, 46, 5, P.ink3);
         const vig = r.vigDue;
-        g.text(r.night >= r.maxNights ? 'Due' : 'Vig', 314, 4, P.fog);
-        g.text(money(vig), 332, 4, r.cash >= vig ? P.green4 : P.red4);
-        const musicHot = this.hot(W - 14, 0, 14, 14, 'music');
-        g.alpha(audio.musicOn ? 1 : 0.3, ()=>g.sprite(icon('note'), W - 11, 3 - (musicHot ? 1 : 0)));
+        g.text(r.night >= r.maxNights ? 'Due' : 'Vig', 311, 4, P.fog);
+        g.text(money(vig), 327, 4, r.cash >= vig ? P.green4 : P.red4);
+        const musicHot = this.hot(W - 28, 0, 14, 14, 'music');
+        g.alpha(audio.musicOn ? 1 : 0.3, ()=>g.sprite(icon('note'), W - 25, 3 - (musicHot ? 1 : 0)));
         if (musicHot && this.input.pressed && !this.tut) {
             this.input.consume();
             audio.toggleMusic();
@@ -278,12 +312,14 @@ export class Game {
         this.tip('hud-hands', 66, 0, 44, 14, `Hands left tonight: ${r.hands}. Every round burns a candle. When they are out, the tables close.`);
         this.tip('hud-cash', 112, 0, 84, 14, 'Cash in your pocket. This is what you bet with. Win streaks boost your profit up to 1.5x.');
         this.tip('hud-debt', 206, 0, 104, 14, 'What you owe the syndicate. The bar fills as you pay it down. Pay it all to go free.');
-        this.tip('hud-vig', 312, 0, 56, 14, r.night >= r.maxNights ? 'Final night. At dawn the whole debt is due.' : 'Dawn vig: the interest Vane takes at sunrise. Paying debt early shrinks it.');
-        this.tip('hud-music', W - 14, 0, 14, 14, 'Toggle the music. You can also press M.');
+        this.tip('hud-vig', 311, 0, W - 28 - 311, 14, r.night >= r.maxNights ? 'Final night. At dawn the whole debt is due.' : 'Dawn vig: the interest Vane takes at sunrise. Paying debt early shrinks it.');
+        this.tip('hud-music', W - 28, 0, 14, 14, 'Toggle the music. You can also press M.');
+        const menuHot = this.hot(...MENU_BUTTON, 'menu', 'Pause menu. You can also press Esc.');
+        for (const y of [4, 7, 10]) g.rect(W - 11, y, 8, 1, menuHot ? P.amber4 : P.pale);
     }
     button(id, x, y, w, h, label, o = {}) {
         const inp = this.input;
-        const hover = !o.disabled && !this.tut && inp.over(x, y, w, h);
+        const hover = !o.disabled && (!this.tut || this.pause.open) && inp.over(x, y, w, h);
         if (hover) {
             this.cursor = 'pointer';
             this.hoverSeen = true;
@@ -313,24 +349,37 @@ export class Game {
         return hover;
     }
     change(action, id = null, amount = 0, note = null) {
-        return this.rules.change(action, id, amount, note);
+        const night = this.run.night;
+        const value = this.rules.change(action, id, amount, note);
+        if (action === 'nextNight' && this.run.night > night) this.captureCheckpoint();
+        return value;
     }
     settle(id, profit, note) {
         return this.change('settle', id, profit, note);
     }
     after(delay, action) {
-        const timer = window.setTimeout(()=>{
-            this.timers.delete(timer);
-            action();
-        }, delay);
-        this.timers.add(timer);
+        this.timers.add({ remaining: delay / 1000, action });
     }
     dispose() {
-        this.timers.forEach((timer)=>clearTimeout(timer));
         this.timers.clear();
+        this.pause.close();
     }
     newRun() {
         this.change('start');
         this.shownCash = this.run.cash;
+        this.captureCheckpoint();
+    }
+    captureCheckpoint() {
+        this.checkpoint = this.rules.captureCheckpoint();
+        void this.saves.save(this.checkpoint);
+    }
+    restoreCheckpoint(snapshot) {
+        if (!snapshot || !this.rules.restoreCheckpoint(snapshot)) {
+            this.say('Checkpoint could not be loaded.');
+            return false;
+        }
+        this.checkpoint = snapshot;
+        this.shownCash = this.run.cash;
+        return true;
     }
 }

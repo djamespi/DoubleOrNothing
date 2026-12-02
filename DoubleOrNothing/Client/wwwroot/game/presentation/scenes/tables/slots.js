@@ -180,7 +180,7 @@ export class SlotsScene {
             }
         }
         if (this.phase === 'spin' && !anySpin && this.leverT < 0) this.afterSpin();
-        if (this.game.input.key('escape') && (this.phase === 'bet' || this.phase === 'done')) this.leave();
+        if (this.game.input.key('l') && (this.phase === 'bet' || this.phase === 'done')) this.leave();
     }
     afterSpin() {
         const ev = this.game.rules.slots(this.idx().map(wrapI), this.wager, this.game.run.jackpot);
@@ -427,8 +427,7 @@ export class SlotsScene {
                 disabled: this.bet <= 0 || r.hands <= 0
             })) this.pull();
             if (game.button('leave', 6, 160, 54, 13, 'Leave', {
-                key: 'escape',
-                cap: 'ESC'
+                key: 'l',
             })) this.leave();
         } else {
             barBase(g);
@@ -466,8 +465,7 @@ export class SlotsScene {
                     audio.select();
                 }
                 if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'Back to floor' : r.hands <= 0 ? 'Dawn · Leave' : 'Broke · Leave', {
-                    key: 'escape',
-                    cap: 'ESC'
+                    key: 'l',
                 })) this.leave();
             }
         }

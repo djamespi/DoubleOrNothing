@@ -269,7 +269,7 @@ export class FloorScene {
             }
         }
         if (this.menu) {
-            if (inp.key('escape')) {
+            if (inp.key('l')) {
                 this.menu = null;
                 audio.back();
             }
@@ -460,8 +460,7 @@ export class FloorScene {
         g.text(title, x + 62, y + 9, P.amber3);
         wrap(quote, w - 124).forEach((line, i)=>g.text(line, x + 62, y + 22 + i * BODY_LINE_HEIGHT, P.pale));
         if (this.game.button('close', x + w - 52, y + 6, 46, 13, 'Close', {
-            key: 'escape',
-            cap: 'ESC'
+            key: 'l',
         })) {
             this.menu = null;
             audio.back();

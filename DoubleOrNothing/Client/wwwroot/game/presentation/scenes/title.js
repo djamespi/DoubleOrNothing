@@ -18,6 +18,16 @@ export class TitleScene {
         audio.music('street');
         audio.rain(1, false);
     }
+    choices() {
+        const items = [
+            { id: 'start', label: 'Sign the ledger' },
+            { id: 'skip', label: 'Skip the story' },
+            { id: 'music', label: `Music: ${audio.musicOn ? 'on' : 'off'}` }
+        ];
+        const saved = this.game.saves.saved;
+        if (saved) items.unshift({ id: 'continue', label: `Continue · Night ${saved.night}` });
+        return items;
+    }
     update(dt) {
         this.t += dt;
         this.street.update(dt, this.game);
@@ -30,25 +40,29 @@ export class TitleScene {
             }
             return;
         }
+        const count = this.choices().length;
         if (inp.key('arrowup', 'w')) {
-            this.sel = (this.sel + 2) % 3;
+            this.sel = (this.sel + count - 1) % count;
             audio.hover();
         }
         if (inp.key('arrowdown', 's')) {
-            this.sel = (this.sel + 1) % 3;
+            this.sel = (this.sel + 1) % count;
             audio.hover();
         }
     }
-    choose(i) {
+    choose(id) {
         const game = this.game;
+        if (game.transDir !== 0) return;
         audio.select();
-        if (i === 0) {
+        if (id === 'continue') {
+            if (game.restoreCheckpoint(game.saves.saved)) game.go(()=>new FloorScene(game, true));
+        } else if (id === 'start') {
             game.newRun();
             game.go(()=>new IntroScene(game));
-        } else if (i === 1) {
+        } else if (id === 'skip') {
             game.newRun();
             game.go(()=>new FloorScene(game, true));
-        } else {
+        } else if (id === 'music') {
             audio.toggleMusic();
         }
     }
@@ -82,12 +96,8 @@ export class TitleScene {
             });
             return;
         }
-        const items = [
-            'Sign the ledger',
-            'Skip the story',
-            `Music: ${audio.musicOn ? 'on' : 'off'}`
-        ];
-        items.forEach((label, i)=>{
+        const items = this.choices();
+        items.forEach(({ id, label }, i)=>{
             const iy = 116 + i * 13;
             const w = measure(label) + 20;
             const x = W / 2 - w / 2;
@@ -104,10 +114,10 @@ export class TitleScene {
             });
             if (hover && this.game.input.pressed) {
                 this.game.input.consume();
-                this.choose(i);
+                this.choose(id);
             }
         });
-        if (this.game.input.key('enter', ' ', 'e')) this.choose(this.sel);
+        if (this.game.input.key('enter', ' ', 'e')) this.choose(items[this.sel]?.id);
         g.text('↑↓ Choose · Enter select · M music', W / 2, 205, P.slate, {
             align: 'center',
             outline: P.ink0

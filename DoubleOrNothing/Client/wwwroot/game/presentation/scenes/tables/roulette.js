@@ -219,7 +219,7 @@ export class RouletteScene {
             this.wheelA += dt * 0.25;
             this.ballA = this.wheelA + this.relFinal;
         }
-        if (this.game.input.key('escape') && (this.phase === 'bet' || this.phase === 'done')) this.leave();
+        if (this.game.input.key('l') && (this.phase === 'bet' || this.phase === 'done')) this.leave();
     }
     finish() {
         const game = this.game;
@@ -393,8 +393,7 @@ export class RouletteScene {
                 tip: this.sel ? `Spin the wheel. A win on ${this.sel.label.toLowerCase()} pays ${money(this.bet * (this.sel.pays + 1))}.` : 'Pick a bet on the board first.'
             })) this.spin();
             if (game.button('leave', 4, 16, 54, 11, 'Leave', {
-                key: 'escape',
-                cap: 'ESC'
+                key: 'l',
             })) this.leave();
         } else {
             barBase(g);
@@ -414,8 +413,7 @@ export class RouletteScene {
                     audio.select();
                 }
                 if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'Back to floor' : r.hands <= 0 ? 'Dawn · Leave' : 'Broke · Leave', {
-                    key: 'escape',
-                    cap: 'ESC'
+                    key: 'l',
                 })) this.leave();
             }
         }

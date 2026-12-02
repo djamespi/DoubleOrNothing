@@ -195,7 +195,7 @@ export class HiLoScene {
             this.flipT += dt * 2.4;
             if (this.flipT >= 1.25) this.resolve();
         }
-        if (this.game.input.key('escape') && (this.phase === 'bet' || this.phase === 'done')) this.leave();
+        if (this.game.input.key('l') && (this.phase === 'bet' || this.phase === 'done')) this.leave();
     }
     leave() {
         audio.back();
@@ -305,8 +305,7 @@ export class HiLoScene {
                 tip: 'Flip the first card and start calling.'
             })) this.start();
             if (game.button('leave', 6, 18, 54, 13, 'Leave', {
-                key: 'escape',
-                cap: 'ESC'
+                key: 'l',
             })) this.leave();
         } else {
             barBase(g);
@@ -357,8 +356,7 @@ export class HiLoScene {
                     audio.select();
                 }
                 if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'Back to floor' : r.hands <= 0 ? 'Dawn · Leave table' : 'Broke · Leave', {
-                    key: 'escape',
-                    cap: 'ESC'
+                    key: 'l',
                 })) this.leave();
             }
         }

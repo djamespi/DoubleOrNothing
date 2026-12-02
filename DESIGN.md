@@ -18,7 +18,7 @@ The opening menu offers **Sign the ledger**, **Skip the story**, and a music tog
 
 ## Casino floor
 
-From left to right, the floor contains the exit stairs, Sal's bar, six tables, Isaac's pawn cage, and Vane's office. The player walks with A/D, the left and right arrows, or a click on the floor. Use E or click a location to interact. Escape generally returns from a table after the current round ends. M toggles music. First-visit tutorials can be advanced or dismissed, and hovering reveals contextual tips.
+From left to right, the floor contains the exit stairs, Sal's bar, six tables, Isaac's pawn cage, and Vane's office. The player walks with A/D, the left and right arrows, or a click on the floor. Use E or click a location to interact. L returns from an available table or closes a shop. Escape or the menu icon opens the pause menu during play. M toggles music. Press S to skip a first-visit tutorial. Hovering reveals contextual tips.
 
 | Opens | Table | Host | Rules |
 | --- | --- | --- | --- |
@@ -54,4 +54,4 @@ Dialogue, tutorials, tooltips, and controls use sentence case. Scene titles, sig
 
 The game uses a 384 × 216 pixel canvas scaled to fit the window at 16:9. The UI uses a restrained noir palette and a hand-drawn bitmap font with uppercase and lowercase at both its 7-pixel and 5-pixel sizes. Amber marks light and chips, red marks debt and danger, and green and teal appear on felt and account controls. Backgrounds, portraits, card faces, dice, slot symbols, rain, and effects are drawn in code. Web Audio synthesizes the chip-jazz soundtrack, rain, voices, and game sounds after a user gesture.
 
-The run starts fresh when a new game begins. The browser remembers which tutorials the player has completed.
+A checkpoint records the run at the beginning of each night. Restart game starts a fresh run with the opening story. Return to checkpoint replays the current night. Save and quit returns to the title, where Continue loads that night's checkpoint. The browser keeps a local copy and syncs it to Supabase. Continue uses the same browser profile and site address. The browser also remembers which tutorials the player has completed.

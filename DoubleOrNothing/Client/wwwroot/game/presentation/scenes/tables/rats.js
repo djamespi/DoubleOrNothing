@@ -182,7 +182,7 @@ export class RatsScene {
             }
             if (this.rats[this.winner].done && this.phase === 'race') this.finish();
         }
-        if (inp.key('escape') && (this.phase === 'bet' || this.phase === 'done')) this.leave();
+        if (inp.key('l') && (this.phase === 'bet' || this.phase === 'done')) this.leave();
     }
     finish() {
         const game = this.game;
@@ -317,8 +317,7 @@ export class RatsScene {
                 tip: `Start the race. ${NAMES[this.pick]} pays ${money(this.bet * o)} if it wins.`
             })) this.race();
             if (game.button('leave', 4, 18, 54, 13, 'Leave', {
-                key: 'escape',
-                cap: 'ESC'
+                key: 'l',
             })) this.leave();
         } else {
             barBase(g);
@@ -339,8 +338,7 @@ export class RatsScene {
                     audio.select();
                 }
                 if (game.button('back', more ? 164 : 8, BAR_Y + 6, more ? 110 : 200, 26, more ? 'Back to floor' : r.hands <= 0 ? 'Dawn · Leave' : 'Broke · Leave', {
-                    key: 'escape',
-                    cap: 'ESC'
+                    key: 'l',
                 })) this.leave();
             }
         }
