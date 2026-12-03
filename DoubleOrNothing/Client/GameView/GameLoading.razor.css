@@ -40,6 +40,11 @@
     height: 36px;
     margin-inline: auto;
     image-rendering: pixelated;
+    animation: loading-dots 1.6s steps(3, end) infinite;
+}
+
+.loading-screen[aria-hidden="true"] .loading-label img {
+    animation-play-state: paused;
 }
 
 .loading-note {
@@ -80,13 +85,20 @@
     to { clip-path: inset(0); }
 }
 
+@keyframes loading-dots {
+    /* Each dot and its spacing take up 8px at the displayed size. */
+    from { clip-path: inset(0 24px 0 0); }
+    75%, to { clip-path: inset(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .loading-screen,
     .loading-screen[aria-hidden="true"] {
         transition: none;
     }
 
-    .loading-fill {
+    .loading-fill,
+    .loading-label img {
         animation: none;
     }
 }
