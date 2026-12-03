@@ -2,11 +2,11 @@ import { audio } from '../engine/audio.js';
 import { H, W } from '../engine/gfx.js';
 import { P } from '../engine/palette.js';
 import { drawButton } from './button-view.js';
-import { EpilogueArt, progress } from './epilogue-art.js';
+import { EpilogueArt, WIN_STREET, progress } from './epilogue-art.js';
 import { Dialogue } from './overlays.js';
 
 export const EPILOGUE_SKIP = [310, 2, 68, 13];
-const STREET_DURATION = 4.4;
+const LOSS_STREET_DURATION = 4.4;
 const HEIRLOOM_LINES = {
     watch: "My father's watch. I still reach for it.",
     ring: 'I still feel the band on my hand.',
@@ -47,12 +47,15 @@ function makeShots(run, win) {
             [1.16, game=>{ audio.lock(); game.shake(2, 0.2); }]
         ]
     };
+    const streetDuration = win ? WIN_STREET.duration : LOSS_STREET_DURATION;
     const street = {
-        id: 'street', duration: STREET_DURATION, draw: (art, g, t)=>art.drawStreet(g, t, STREET_DURATION),
+        id: 'street', duration: streetDuration, draw: (art, g, t)=>art.drawStreet(g, t, streetDuration),
         cues: win ? [
             [0, ()=>{ audio.music('dawn'); audio.rain(0.48, false); }],
-            [0.92, ()=>audio.rain(0.23, false)], [2.14, ()=>audio.rain(0, false)],
-            [2.68, ()=>audio.step()], [3.38, ()=>audio.step()]
+            [0.65, ()=>audio.step()], [0.92, ()=>audio.rain(0.23, false)], [1.18, ()=>audio.step()],
+            [WIN_STREET.rainEnd, ()=>audio.rain(0, false)],
+            [WIN_STREET.jumpEnd, ()=>audio.step()],
+            [WIN_STREET.walkAway + 0.35, ()=>audio.step()], [WIN_STREET.walkAway + 0.9, ()=>audio.step()]
         ] : [[0, ()=>audio.rain(0.72, false)]]
     };
 
@@ -149,7 +152,7 @@ export class Epilogue {
         this.art.update('street', dt);
     }
     drawSummaryBackground(g, elapsed) {
-        this.art.drawStreet(g, STREET_DURATION + elapsed, STREET_DURATION);
+        this.art.drawStreet(g, WIN_STREET.duration + elapsed, WIN_STREET.duration);
     }
     draw(g, skipHover, skipPressed) {
         if (this.done) return;

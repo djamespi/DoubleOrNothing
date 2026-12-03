@@ -36,7 +36,15 @@ export function drawPerson(g, x, y, o) {
     if (o.apron) g.rect(x - 3, torsoTop + 6, 6, hem - torsoTop - 6, P.bone);
     const armSwing = walking ? Math.round(Math.sin(ph + Math.PI) * 2) : 0;
     const ax = f > 0 ? x + Math.floor(shW / 2) - 1 : x - Math.floor(shW / 2);
-    if (o.arm === 'table' || o.arm === 'deal') {
+    if (o.arm === 'cheer') {
+        for (const side of [-1, 1]) {
+            const shoulder = x + side * 3;
+            const hand = x + side * 8;
+            g.line(shoulder, torsoTop + 3, hand, torsoTop - 5, body);
+            g.line(shoulder + side, torsoTop + 3, hand + side, torsoTop - 5, rim);
+            g.rect(hand - 1, torsoTop - 7, 2, 3, P.paper);
+        }
+    } else if (o.arm === 'table' || o.arm === 'deal') {
         const reach = o.arm === 'deal' ? Math.round(Math.sin(t * 3) * 1.5) : 0;
         g.rect(ax - (f > 0 ? 0 : 3), torsoTop + 3, 4, 2, body);
         g.rect(x - 5 + reach, torsoTop + 8, 10, 2, body);

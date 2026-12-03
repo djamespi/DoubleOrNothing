@@ -10,6 +10,50 @@ const DOOR = { x: 258, y: 46, w: 59, h: 82 };
 const DUST = [P.red3, P.amber2, P.amber3, P.amber4];
 const centered = { align: 'center' };
 export const progress = (t, start, end) => clamp((t - start) / (end - start), 0, 1);
+export const WIN_STREET = {
+    rainEnd: 2.18,
+    jumpStart: 2.42,
+    jumpEnd: 3.16,
+    walkAway: 3.5,
+    duration: 5.8
+};
+const PUDDLES = [[57, 187, 39], [181, 200, 57], [291, 181, 46]];
+
+function drawPuddles(g, t, morning) {
+    for (const [i, [x, y, width]] of PUDDLES.entries()) {
+        g.rect(x + 3, y, width - 6, 1, P.ink2);
+        g.rect(x, y + 1, width, 3, P.ink2);
+        g.rect(x + 5, y + 4, width - 10, 1, P.ink2);
+        const gleam = Math.round(Math.sin(t * 1.8 + i) * 2);
+        g.alpha(0.3 + morning * 0.38, ()=>{
+            g.rect(x + 7 + gleam, y + 1, width * 0.48, 1, P.amber3);
+            g.rect(x + 4, y + 3, width * 0.3, 1, P.fog);
+        });
+    }
+}
+
+function drawWinner(g, t) {
+    const exit = progress(t, 0.36, 1.55);
+    const jump = progress(t, WIN_STREET.jumpStart, WIN_STREET.jumpEnd);
+    const airborne = jump > 0 && jump < 1;
+    const arc = 4 * jump * (1 - jump);
+    const stroll = Math.max(0, t - WIN_STREET.walkAway);
+    const x = 194 + exit * 45 + jump * 12 + stroll * 18;
+    if (x >= W + 12) return;
+
+    const ground = lerp(160, 169, exit);
+    const crouch = 3 * Math.sin(Math.PI * progress(t, WIN_STREET.jumpStart - 0.18, WIN_STREET.jumpStart));
+    const recovery = 2 * Math.sin(Math.PI * progress(t, WIN_STREET.jumpEnd, WIN_STREET.walkAway));
+    const y = ground + crouch + recovery - 24 * arc;
+    const walk = exit > 0 && exit < 1 ? (t - 0.36) * 9 : stroll > 0 ? stroll * 5.7 : undefined;
+    g.alpha(progress(t, 0.16, 0.46), ()=>{
+        g.alpha(0.42 - arc * 0.22, ()=>g.rect(x - 6, ground, 12, 1, P.ink0));
+        drawPerson(g, x, y, {
+            facing: 1, t, walk: airborne ? 1.15 : walk, arm: airborne ? 'cheer' : undefined,
+            hat: true, smoke: true, rim: P.amber4, body: P.ink1
+        });
+    });
+}
 
 function wood(g) {
     g.rect(0, 0, W, H, P.wood0);
@@ -412,7 +456,7 @@ export class EpilogueArt {
         g.ctx.restore();
     }
     drawStreet(g, t, duration) {
-        const morning = ease.inOut(progress(t, 0, duration * 0.79));
+        const morning = ease.inOut(progress(t, 0, this.win ? WIN_STREET.walkAway : duration * 0.79));
         if (morning < 1) this.night.draw(g, t);
         g.alpha(morning, ()=>this.dawn.draw(g, t));
         if (!this.win) g.alpha(0.12 + morning * 0.16, ()=>g.rect(0, 0, W, H, P.dusk));
@@ -425,19 +469,16 @@ export class EpilogueArt {
             }
         });
         if (this.win) {
+            drawPuddles(g, t, morning);
             const atDoor = 1 - progress(t, 0.95, 1.75);
             const doorWidth = Math.ceil(24 * atDoor);
             if (doorWidth > 0) {
                 g.rect(191 - doorWidth / 2, 126, doorWidth, 34, P.ink0);
                 g.rect(191 - doorWidth / 2, 128, 1, 32, P.amber4);
             }
-            const x = 194 + Math.max(0, t - 0.55) * 39;
-            const y = lerp(160, 169, progress(t, 0.35, 1.43));
-            if (x < W + 12) {
-                g.alpha(progress(t, 0.16, 0.46), ()=>drawWalker(g, x, y, t, true, 1, P.amber4));
-            }
+            drawWinner(g, t);
         }
-        const rain = this.win ? (1 - progress(t, 0, duration * 0.63)) * 0.46 : 0.51;
+        const rain = this.win ? (1 - progress(t, 0, WIN_STREET.rainEnd)) * 0.46 : 0.51;
         if (rain > 0) this.rain.draw(g, rain);
     }
 }
