@@ -1,33 +1,24 @@
-<section class="loading-screen" data-ready="@(Ready ? "true" : "false")" aria-hidden="@(Ready ? "true" : "false")">
-    <div class="loading-content">
-        @if (Failed)
-        {
-            <p role="status">The game could not load.</p>
-            <a class="loading-retry" href="." data-enhance-nav="false">Reload game</a>
-        }
-        else
-        {
-            <p class="loading-label" role="status">
-                <img src="game/loading/label.png" width="38" height="9" alt="Loading..." />
-            </p>
-            <div class="loading-track" aria-hidden="true">
-                @* Keep the bar full when Blazor replaces the prerendered markup. *@
-                <div class="loading-fill" data-animate="@(RendererInfo.IsInteractive ? "false" : "true")"
-                     style="--loading-blocks: @BlockCount">
-                    @for (var i = 0; i < BlockCount; i++)
-                    {
-                        <span></span>
-                    }
-                </div>
+<section class="loading-screen">
+    <div class="loading-content loading-progress">
+        <p class="loading-label" role="status">
+            <img src="game/loading/label.png" width="38" height="9" alt="Loading..." />
+        </p>
+        <div class="loading-track" aria-hidden="true">
+            <div class="loading-fill" style="--loading-blocks: @BlockCount">
+                @for (var i = 0; i < BlockCount; i++)
+                {
+                    <span></span>
+                }
             </div>
-            <noscript><p>Enable JavaScript to play.</p></noscript>
-        }
+        </div>
+        <noscript><p>Enable JavaScript to play.</p></noscript>
+    </div>
+    <div class="loading-content loading-error">
+        <p role="alert">The game could not load.</p>
+        <a class="loading-retry" href="." data-enhance-nav="false">Reload game</a>
     </div>
 </section>
 
 @code {
     private const int BlockCount = 16;
-
-    [Parameter] public bool Ready { get; set; }
-    [Parameter] public bool Failed { get; set; }
 }

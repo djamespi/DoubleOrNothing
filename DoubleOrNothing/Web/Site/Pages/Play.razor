@@ -3,4 +3,9 @@
 
 <PageTitle>Double or Nothing</PageTitle>
 
-<GameCanvas @rendermode="InteractiveWebAssembly" />
+<main class="fixed inset-0 grid place-items-center overflow-hidden bg-[#07060d]" aria-label="Double or Nothing">
+    <h1 class="sr-only">Double or Nothing</h1>
+    <GameCanvas @rendermode="InteractiveWebAssembly" />
+    @* Keep the loading animation mounted while Blazor activates the canvas. *@
+    <GameLoading />
+</main>

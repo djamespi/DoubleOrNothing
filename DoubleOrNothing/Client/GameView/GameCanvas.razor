@@ -6,16 +6,13 @@
 @inject Microsoft.AspNetCore.Components.NavigationManager Navigation
 @inject ILogger<GameCanvas> Logger
 
-<main class="fixed inset-0 grid place-items-center overflow-hidden bg-[#07060d]" aria-label="Double or Nothing">
-    <h1 class="sr-only">Double or Nothing</h1>
-    <canvas @ref="_canvas" width="384" height="216" tabindex="@(_ready ? 0 : -1)"
-            class="block h-auto max-h-dvh w-[min(100vw,177.7778dvh)] touch-none select-none [image-rendering:pixelated]"
-            aria-hidden="@(_ready ? "false" : "true")"
-            aria-label="Game screen. Use the mouse, touch, or the keyboard. Press Enter to start and M to toggle music.">
-        Double or Nothing requires a browser with Canvas support.
-    </canvas>
-    <GameLoading Ready="_ready" Failed="_failed" />
-</main>
+<canvas @ref="_canvas" width="384" height="216" tabindex="@(_ready ? 0 : -1)"
+        class="block h-auto max-h-dvh w-[min(100vw,177.7778dvh)] touch-none select-none [image-rendering:pixelated]"
+        data-game-state="@(_ready ? "ready" : _failed ? "failed" : "loading")"
+        aria-hidden="@(_ready ? "false" : "true")"
+        aria-label="Game screen. Use the mouse, touch, or the keyboard. Press Enter to start and M to toggle music.">
+    Double or Nothing requires a browser with Canvas support.
+</canvas>
 
 @code {
     private ElementReference _canvas;

@@ -11,7 +11,7 @@
     transition: opacity 240ms ease-out, visibility 0s;
 }
 
-.loading-screen[data-ready="true"] {
+canvas[data-game-state="ready"] ~ .loading-screen {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -27,6 +27,15 @@
 
 .loading-content p {
     margin: 0;
+}
+
+.loading-error,
+canvas[data-game-state="failed"] ~ .loading-screen .loading-progress {
+    display: none;
+}
+
+canvas[data-game-state="failed"] ~ .loading-screen .loading-error {
+    display: grid;
 }
 
 .loading-label img {
@@ -53,10 +62,11 @@
     grid-template-columns: repeat(var(--loading-blocks), minmax(0, 1fr));
     gap: 3px;
     height: 100%;
+    animation: loading-fill 1.2s steps(var(--loading-blocks), end) both;
 }
 
-.loading-fill[data-animate="true"] {
-    animation: loading-fill 1.2s steps(var(--loading-blocks), end) both;
+canvas[data-game-state="ready"] ~ .loading-screen .loading-fill {
+    animation: none;
 }
 
 .loading-fill span {
@@ -82,11 +92,11 @@
 
 @media (prefers-reduced-motion: reduce) {
     .loading-screen,
-    .loading-screen[data-ready="true"] {
+    canvas[data-game-state="ready"] ~ .loading-screen {
         transition: none;
     }
 
-    .loading-fill[data-animate="true"] {
+    .loading-fill {
         animation: none;
     }
 }
