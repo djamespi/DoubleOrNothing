@@ -218,7 +218,7 @@ export class FloorScene {
                 },
                 {
                     title: 'THE CANDLES',
-                    text: 'You get six hands a night. Every round you play burns one candle. No candles, no tables.',
+                    text: `You get ${r.handsPerNight} hands a night. Every round you play burns one candle. No candles, no tables.`,
                     rect: [
                         66,
                         1,

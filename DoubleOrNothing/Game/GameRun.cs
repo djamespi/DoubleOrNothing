@@ -10,13 +10,15 @@ public sealed record Heirloom(string Id, string Name, string Line, int Value)
 public sealed class GameRun
 {
     public const int BaseJackpot = 1_500;
+    private const int NightlyHandLimit = 12;
+
     public double Cash { get; internal set; } = 250;
     public double Debt { get; internal set; } = 5_000;
     public int StartDebt => 5_000;
     public int Night { get; internal set; } = 1;
     public int MaxNights => 5;
-    public int Hands { get; internal set; } = 6;
-    public int HandsPerNight => 6;
+    public int Hands { get; internal set; } = NightlyHandLimit;
+    public int HandsPerNight => NightlyHandLimit;
     public int Streak { get; internal set; }
     public int BestStreak { get; internal set; }
     public double Biggest { get; internal set; }

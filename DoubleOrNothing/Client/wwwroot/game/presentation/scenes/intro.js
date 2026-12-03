@@ -63,7 +63,7 @@ const SHOTS = [
             },
             {
                 who: 'vane',
-                text: "Here's two hundred fifty. Six hands a night at my tables. My vig comes due every dawn."
+                text: "Here's two hundred fifty. Twelve hands a night at my tables. My vig comes due every dawn."
             },
             {
                 who: 'vane',

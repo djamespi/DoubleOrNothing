@@ -274,14 +274,16 @@ export class Game {
         g.rect(0, 14, W, 1, P.ink2);
         g.sprite(icon('moon'), 5, 3);
         g.text(`Night ${r.night}/${r.maxNights}`, 17, 4, P.pale);
-        for(let i = 0; i < r.handsPerNight; i++){
-            const x = 70 + i * 6;
+        const candlesPerRow = 6;
+        for (let i = 0; i < r.handsPerNight; i++) {
+            const x = 70 + (i % candlesPerRow) * 6;
+            const y = 1 + Math.floor(i / candlesPerRow) * 7;
             const lit = i < r.hands;
-            g.rect(x, 6, 3, 5, lit ? P.bone : P.ink3);
+            g.rect(x, y + 2, 3, 4, lit ? P.bone : P.ink3);
             if (lit) {
                 const fl = Math.sin(this.t * 9 + i) > 0 ? P.amber3 : P.amber4;
-                g.px(x + 1, 4, fl);
-                g.px(x + 1, 5, P.red3);
+                g.px(x + 1, y, fl);
+                g.px(x + 1, y + 1, P.red3);
             }
         }
         g.sprite(icon('coin'), 116, 3);

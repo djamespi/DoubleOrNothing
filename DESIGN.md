@@ -10,11 +10,11 @@ The opening menu offers **Sign the ledger**, **Skip the story**, and a music tog
 
 ## Run and economy
 
-- The player starts with six hands per night. A completed round spends one candle and records the outcome in the ledger. With no candles left, the tables close for that night.
+- The player starts with 12 hands per night. A completed round spends one candle and records the outcome in the ledger. With no candles left, the tables close for that night.
 - Mr. Vane collects a dawn vig. Its base is $200, $400, $700, and $1,000 on nights one through four. The game scales those amounts by the remaining share of the original debt, applies a 40% ratio floor, rounds to the nearest $25, and enforces a $50 minimum. On night five the entire remaining debt is due.
 - The player can pay principal in the office during the night or add principal to an eligible dawn payment. Principal payments lower future vigs. Paying the debt in full ends the run immediately. Paying the vig allows the next night and replenishes the candles.
 - Profit multipliers depend on the streak before the current win. Two previous wins pay 1.15×, three pay 1.3×, and four or more pay 1.5×. A loss breaks the streak. A push preserves it.
-- Stakes use $10, $25, $50, $100, and $500 chips, with Clear and All in controls. Stakes stay within available cash. The HUD shows the night, candles, cash, streak, debt, and vig.
+- Stakes use $10, $25, $50, $100, and $500 chips, with Clear and All in controls. Stakes stay within available cash. The HUD shows the night, hands as two rows of six candles, cash, streak, debt, and vig.
 
 ## Casino floor
 
