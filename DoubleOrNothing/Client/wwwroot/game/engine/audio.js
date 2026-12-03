@@ -1,3 +1,5 @@
+import { TABLE_TRACKS } from './table-music.js';
+
 const TRACKS = {
     street: {
         bpm: 72,
@@ -116,7 +118,8 @@ const TRACKS = {
         lead: 'bell',
         improvise: false,
         leadVol: 0.05
-    }
+    },
+    ...TABLE_TRACKS
 };
 const NOTE_BASE = {
     C: 0,
@@ -140,6 +143,7 @@ class AudioEngine {
     sfxBus;
     verb;
     verbSend;
+    musicReverb;
     delaySend;
     noiseBuf;
     pulse;
@@ -154,12 +158,15 @@ class AudioEngine {
     loop = 0;
     nextTime = 0;
     timer = null;
+    musicTimer = null;
     lastLead = 74;
     rainLevel = 0;
     rainMuffled = false;
     dispose() {
         if (this.timer !== null) window.clearInterval(this.timer);
+        if (this.musicTimer !== null) window.clearTimeout(this.musicTimer);
         this.timer = null;
+        this.musicTimer = null;
         const context = this.ctx;
         this.ctx = null;
         this.track = null;
@@ -200,6 +207,12 @@ class AudioEngine {
         this.verbSend = ctx.createGain();
         this.verbSend.gain.value = 1;
         this.verbSend.connect(this.verb);
+        this.musicReverb = ctx.createConvolver();
+        this.musicReverb.buffer = ir;
+        const musicReverbOut = ctx.createGain();
+        musicReverbOut.gain.value = 0.55;
+        this.musicReverb.connect(musicReverbOut);
+        musicReverbOut.connect(this.musicBus);
         const delay = ctx.createDelay(1);
         delay.delayTime.value = 0.31;
         const fb = ctx.createGain();
@@ -273,11 +286,14 @@ class AudioEngine {
         this.want = id;
         if (!this.ctx) return;
         const t = this.ctx.currentTime;
-        this.musicBus.gain.cancelScheduledValues(t);
-        this.musicBus.gain.setValueAtTime(this.musicBus.gain.value, t);
-        this.musicBus.gain.linearRampToValueAtTime(0, t + 0.35);
-        window.setTimeout(()=>{
-            if (this.want === id) this.startTrack(id);
+        const gain = this.musicBus.gain;
+        gain.cancelScheduledValues(t);
+        gain.setValueAtTime(this.musicOn ? gain.value : 0, t);
+        gain.linearRampToValueAtTime(0, t + 0.35);
+        if (this.musicTimer !== null) window.clearTimeout(this.musicTimer);
+        this.musicTimer = window.setTimeout(()=>{
+            this.musicTimer = null;
+            this.startTrack(id);
         }, 380);
     }
     startTrack(id) {
@@ -293,7 +309,11 @@ class AudioEngine {
     }
     toggleMusic() {
         this.musicOn = !this.musicOn;
-        if (this.ctx) this.musicBus.gain.setTargetAtTime(this.musicOn ? 0.9 : 0, this.ctx.currentTime, 0.1);
+        if (this.ctx && (!this.musicOn || this.musicTimer === null)) {
+            const t = this.ctx.currentTime;
+            this.musicBus.gain.cancelScheduledValues(t);
+            this.musicBus.gain.setTargetAtTime(this.musicOn ? 0.9 : 0, t, 0.1);
+        }
         return this.musicOn;
     }
     toggleSfx() {
@@ -441,7 +461,7 @@ class AudioEngine {
             const send = ctx.createGain();
             send.gain.value = 0.5;
             g.connect(send);
-            send.connect(this.verbSend);
+            send.connect(this.musicReverb);
         }
     }
     pluck(t, m, dur, vol) {
@@ -523,7 +543,7 @@ class AudioEngine {
         const s1 = ctx.createGain();
         s1.gain.value = 0.7;
         g.connect(s1);
-        s1.connect(this.verbSend);
+        s1.connect(this.musicReverb);
         const s2 = ctx.createGain();
         s2.gain.value = 0.5;
         g.connect(s2);

@@ -43,7 +43,7 @@ export class HiLoScene {
         this.cur = game.rules.json('DrawCard');
     }
     enter() {
-        audio.music('parlor');
+        audio.music('hilo');
         audio.rain(0.15, true);
         this.game.tutorial('hilo', 'pearl', [
             {

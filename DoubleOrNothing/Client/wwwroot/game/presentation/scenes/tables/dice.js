@@ -40,7 +40,7 @@ export class DiceScene {
         ].map((i)=>this.idleDie(i));
     }
     enter() {
-        audio.music('parlor');
+        audio.music('dice');
         audio.rain(0.15, true);
         this.game.tutorial('dice', 'lucky', [
             {

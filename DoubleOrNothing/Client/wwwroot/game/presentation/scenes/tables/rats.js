@@ -68,7 +68,7 @@ export class RatsScene {
         });
     }
     enter() {
-        audio.music('parlor');
+        audio.music('rats');
         audio.rain(0.15, true);
         this.game.tutorial('rats', 'otto', [
             {

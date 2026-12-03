@@ -32,7 +32,7 @@ export class BlackjackScene {
         this.shuffle();
     }
     enter() {
-        audio.music('parlor');
+        audio.music('blackjack');
         audio.rain(0.15, true);
         this.game.tutorial('blackjack', 'solange', [
             {

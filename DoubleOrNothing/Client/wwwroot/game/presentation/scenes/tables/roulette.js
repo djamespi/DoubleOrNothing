@@ -132,7 +132,7 @@ export class RouletteScene {
         }
     }
     enter() {
-        audio.music('parlor');
+        audio.music('roulette');
         audio.rain(0.15, true);
         this.game.tutorial('roulette', 'roux', [
             {

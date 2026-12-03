@@ -65,7 +65,7 @@ export class SlotsScene {
         this.bet = clampBet(game, 25);
     }
     enter() {
-        audio.music('parlor');
+        audio.music('slots');
         audio.rain(0.15, true);
         this.game.tutorial('slots', 'sal', [
             {
