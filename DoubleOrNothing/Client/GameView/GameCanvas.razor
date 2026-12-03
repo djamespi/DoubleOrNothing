@@ -8,7 +8,6 @@
 
 <canvas @ref="_canvas" width="384" height="216" tabindex="@(_ready ? 0 : -1)"
         class="block h-auto max-h-dvh w-[min(100vw,177.7778dvh)] touch-none select-none [image-rendering:pixelated]"
-        data-game-state="@(_ready ? "ready" : _failed ? "failed" : "loading")"
         aria-hidden="@(_ready ? "false" : "true")"
         aria-label="Game screen. Use the mouse, touch, or the keyboard. Press Enter to start and M to toggle music.">
     Double or Nothing requires a browser with Canvas support.
@@ -19,7 +18,6 @@
     private IJSObjectReference? _module;
     private DotNetObjectReference<GameInterop>? _session;
     private bool _ready;
-    private bool _failed;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -35,14 +33,12 @@
             _session = DotNetObjectReference.Create(new GameInterop());
             await _module.InvokeVoidAsync("start", _canvas, _session);
             _ready = true;
+            StateHasChanged();
         }
         catch (JSException exception)
         {
             Logger.LogError(exception, "The game canvas failed to start.");
-            _failed = true;
         }
-
-        StateHasChanged();
     }
 
     public async ValueTask DisposeAsync()

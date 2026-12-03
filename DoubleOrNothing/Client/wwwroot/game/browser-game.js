@@ -46,6 +46,8 @@ export async function start(canvas, session) {
         audio.dispose();
     });
     frame = requestAnimationFrame(tick);
+    const loadingScreen = canvas.closest("main")?.querySelector("[data-game-loading]");
+    loadingScreen?.setAttribute("aria-hidden", "true");
 }
 
 export function stop(canvas) {

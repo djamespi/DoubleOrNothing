@@ -11,7 +11,7 @@
     transition: opacity 240ms ease-out, visibility 0s;
 }
 
-canvas[data-game-state="ready"] ~ .loading-screen {
+.loading-screen[aria-hidden="true"] {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
@@ -19,30 +19,31 @@ canvas[data-game-state="ready"] ~ .loading-screen {
 }
 
 .loading-content {
-    display: grid;
-    justify-items: center;
-    gap: 16px;
+    position: relative;
     width: min(100%, 38rem);
 }
 
-.loading-content p {
+.loading-label,
+.loading-note {
+    position: absolute;
+    inset-inline: 0;
     margin: 0;
 }
 
-.loading-error,
-canvas[data-game-state="failed"] ~ .loading-screen .loading-progress {
-    display: none;
-}
-
-canvas[data-game-state="failed"] ~ .loading-screen .loading-error {
-    display: grid;
+.loading-label {
+    bottom: calc(100% + 16px);
 }
 
 .loading-label img {
     display: block;
     width: 152px;
     height: 36px;
+    margin-inline: auto;
     image-rendering: pixelated;
+}
+
+.loading-note {
+    top: calc(100% + 16px);
 }
 
 .loading-track {
@@ -65,24 +66,13 @@ canvas[data-game-state="failed"] ~ .loading-screen .loading-error {
     animation: loading-fill 1.2s steps(var(--loading-blocks), end) both;
 }
 
-canvas[data-game-state="ready"] ~ .loading-screen .loading-fill {
+.loading-screen[aria-hidden="true"] .loading-fill {
     animation: none;
 }
 
 .loading-fill span {
     background: #eaa548;
     box-shadow: inset 0 3px #ffe29a, inset 0 -3px #b8692a;
-}
-
-.loading-retry {
-    color: #ffe29a;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-}
-
-.loading-retry:focus-visible {
-    outline: 2px solid #eaa548;
-    outline-offset: 4px;
 }
 
 @keyframes loading-fill {
@@ -92,7 +82,7 @@ canvas[data-game-state="ready"] ~ .loading-screen .loading-fill {
 
 @media (prefers-reduced-motion: reduce) {
     .loading-screen,
-    canvas[data-game-state="ready"] ~ .loading-screen {
+    .loading-screen[aria-hidden="true"] {
         transition: none;
     }
 
