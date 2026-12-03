@@ -2,6 +2,8 @@ namespace DoubleOrNothing.Game;
 
 public sealed class RunEconomy
 {
+    private const double PrincipalCreditRate = 0.25;
+    private const int PrincipalCreditCap = 100;
     private static readonly int[] Vigs = [0, 200, 400, 700, 1_000];
 
     public GameRun Run { get; private set; } = new();
@@ -34,7 +36,9 @@ public sealed class RunEconomy
             checkpoint.Tried is null || checkpoint.Tried.Any(id => !GameCatalog.Tables.Any(table => table.Id == id && table.Night <= checkpoint.Night)) ||
             checkpoint.Pawned is null || checkpoint.Pawned.Any(id => !run.Heirlooms.Any(item => item.Id == id)) ||
             checkpoint.Ledger is null || checkpoint.Ledger.Length == 0 || checkpoint.Ledger.Any(entry => entry is null ||
-                entry.Night < 1 || entry.Night > checkpoint.Night || !double.IsFinite(entry.Delta) || string.IsNullOrWhiteSpace(entry.What)))
+                entry.Night < 1 || entry.Night > checkpoint.Night || !double.IsFinite(entry.Delta) || string.IsNullOrWhiteSpace(entry.What) ||
+                (entry.PrincipalCreditTableId is { } tableId && (entry.Delta >= 0 || entry.Delta < -PrincipalCreditCap ||
+                    !GameCatalog.Tables.Any(table => table.Id == tableId && table.Night <= entry.Night)))))
         {
             return false;
         }
@@ -105,7 +109,22 @@ public sealed class RunEconomy
         Run.Hands--;
         Run.Played++;
         Record($"{table.Name} · {note}", profit);
+        AwardPrincipalCredit(table, profit);
         return profit;
+    }
+
+    private void AwardPrincipalCredit(TableSpec table, double profit)
+    {
+        if (profit <= 0 || Run.Debt <= 0 ||
+            Run.Ledger.Any(entry => entry.Night == Run.Night && entry.PrincipalCreditTableId == table.Id))
+        {
+            return;
+        }
+
+        var credit = Math.Min(Run.Debt, Math.Min(PrincipalCreditCap, Math.Ceiling(profit * PrincipalCreditRate)));
+        Run.Debt -= credit;
+        Run.Ledger.Add(new(Run.Night, $"{table.Name} · Principal credit", -credit) { PrincipalCreditTableId = table.Id });
+        CheckPaidOff();
     }
 
     public void VisitTable(string id)

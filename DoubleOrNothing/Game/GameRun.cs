@@ -1,6 +1,12 @@
+using System.Text.Json.Serialization;
+
 namespace DoubleOrNothing.Game;
 
-public sealed record LedgerEntry(int Night, string What, double Delta);
+public sealed record LedgerEntry(int Night, string What, double Delta)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PrincipalCreditTableId { get; init; }
+}
 
 public sealed record Heirloom(string Id, string Name, string Line, int Value)
 {

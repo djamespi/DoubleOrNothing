@@ -245,7 +245,7 @@ export class FloorScene {
                 },
                 {
                     title: 'A NEW TABLE EACH NIGHT',
-                    text: 'Two tables are open tonight. One more opens every night. Roped-off tables are still closed.'
+                    text: 'Two tables are open tonight. One more opens each night. Your first profit at each table each night takes money off your debt.'
                 },
                 {
                     title: 'SAL AND ISAAC',

@@ -164,6 +164,8 @@ export class OfficeScene {
             row(2, "Tonight's vig", money(vig), P.red2);
             row(3, 'Hands left', String(r.hands));
             row(4, 'Nights left', String(r.maxNights - r.night));
+            const tableCredits = r.ledger.filter(entry => entry.principalCreditTableId).reduce((sum, entry) => sum - entry.delta, 0);
+            if (tableCredits > 0) row(5, 'Table credits', money(tableCredits), P.green2);
         }
         const paid = 1 - r.debt / r.startDebt;
         g.rect(x + 6, y + 98, w - 12, 4, P.paperDim);

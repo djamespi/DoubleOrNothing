@@ -8,6 +8,7 @@ import { drawButton } from './button-view.js';
 import { money } from './game-catalog.js';
 import { Tutorial, seenTutorial } from './overlays.js';
 import { MENU_BUTTON, PauseMenu } from './pause-menu.js';
+import { EndingScene } from './scenes/ending.js';
 export class Game {
     g;
     input = new Input();
@@ -313,7 +314,7 @@ export class Game {
         this.tip('hud-night', 0, 0, 66, 14, `Night ${r.night} of ${r.maxNights}. Every dawn Mr. Vane collects his vig. A new table opens each night.`);
         this.tip('hud-hands', 66, 0, 44, 14, `Hands left tonight: ${r.hands}. Every round burns a candle. When they are out, the tables close.`);
         this.tip('hud-cash', 112, 0, 84, 14, 'Cash in your pocket. This is what you bet with. Win streaks boost your profit up to 1.5x.');
-        this.tip('hud-debt', 206, 0, 104, 14, 'What you owe the syndicate. The bar fills as you pay it down. Pay it all to go free.');
+        this.tip('hud-debt', 206, 0, 104, 14, 'What you owe the syndicate. Your first profit at each table each night earns a credit toward the debt.');
         this.tip('hud-vig', 311, 0, W - 28 - 311, 14, r.night >= r.maxNights ? 'Final night. At dawn the whole debt is due.' : 'Dawn vig: the interest Vane takes at sunrise. Paying debt early shrinks it.');
         this.tip('hud-music', W - 28, 0, 14, 14, 'Toggle the music. You can also press M.');
         const menuHot = this.hot(...MENU_BUTTON, 'menu', 'Pause menu. You can also press Esc.');
@@ -357,7 +358,14 @@ export class Game {
         return value;
     }
     settle(id, profit, note) {
-        return this.change('settle', id, profit, note);
+        const previousDebt = this.run.debt;
+        const net = this.change('settle', id, profit, note);
+        const credit = previousDebt - this.run.debt;
+        if (credit > 0) {
+            this.say(`${money(credit)} off your debt`);
+            if (this.run.ending === 'free') this.go(()=>new EndingScene(this));
+        }
+        return net;
     }
     after(delay, action) {
         this.timers.add({ remaining: delay / 1000, action });
