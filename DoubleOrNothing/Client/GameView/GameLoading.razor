@@ -1,36 +1,20 @@
 <section class="loading-screen" data-ready="@(Ready ? "true" : "false")" aria-hidden="@(Ready ? "true" : "false")">
-    <img class="loading-street" src="game/loading/street.png" width="384" height="216" alt="" fetchpriority="high" />
-    <div class="loading-door-light" aria-hidden="true"></div>
-    <div class="loading-rain loading-rain-far" aria-hidden="true"></div>
-    <div class="loading-rain loading-rain-near" aria-hidden="true"></div>
-    <div class="loading-motes" aria-hidden="true">
-        @for (var i = 0; i < 8; i++)
+    <div class="loading-content">
+        @if (Failed)
         {
-            <span style="@($"--mote:{i};--row:{i % 3}")"></span>
+            <p role="status">The game could not load.</p>
+            <a class="loading-retry" href="." data-enhance-nav="false">Reload game</a>
         }
-    </div>
-    <div class="loading-vignette" aria-hidden="true"></div>
-
-    <div class="loading-layout">
-        <img class="loading-logo" src="game/loading/title.png" width="154" height="48" alt="" />
-
-        <div class="loading-panel">
-            <p role="status">@(Failed ? "The game could not load." : "Loading game…")</p>
-            @if (Failed)
-            {
-                <a class="loading-retry" href="." data-enhance-nav="false">Reload game</a>
-            }
-            else
-            {
-                <div class="loading-track" aria-hidden="true">
-                    @for (var i = 0; i < 14; i++)
-                    {
-                        <span style="@($"--segment:{i}")"></span>
-                    }
-                </div>
-            }
+        else
+        {
+            <p class="loading-label" role="status">
+                <img src="game/loading/label.png" width="38" height="9" alt="Loading..." />
+            </p>
+            <div class="loading-track" aria-hidden="true">
+                <div class="loading-fill"></div>
+            </div>
             <noscript><p>Enable JavaScript to play.</p></noscript>
-        </div>
+        }
     </div>
 </section>
 
