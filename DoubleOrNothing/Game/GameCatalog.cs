@@ -20,9 +20,9 @@ public static class GameCatalog
         new("sleeve", "Marked Sleeve", 120, "Velvet 21", "Peek at the dealer's hidden card."),
         new("die", "Loaded Die", 150, "Devil's Bones", "Turns one rolled skull into a six."),
         new("magnet", "Brass Magnet", 160, "Gilded Crown", "Nudge one reel a notch up or down."),
-        new("marker", "Double Marker", 140, "any table", "Your next win pays double profit."),
         new("second-chance", "Second Chance", 100, "Midnight Hi-Lo", "Keeps your pot after a wrong call."),
         new("track-ticket", "Track Ticket", 60, "Rat Race", "Refunds half a losing stake."),
         new("green-token", "Green Token", 50, "Red Wheel", "Saves even-money bets on zero."),
+        new("marker", "Double Marker", 140, "any table", "Your next win pays double profit."),
     ];
 }
