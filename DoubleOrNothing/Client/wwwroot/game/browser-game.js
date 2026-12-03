@@ -22,6 +22,7 @@ export async function start(canvas, session) {
     const saves = new Checkpoints();
     void saves.refresh();
     const game = new Game(new Gfx(context), rules, current => new TitleScene(current), saves);
+    game.frame(0);
     game.input.onFirstGesture = () => audio.init();
     const detach = game.input.attach(canvas);
     let frame;

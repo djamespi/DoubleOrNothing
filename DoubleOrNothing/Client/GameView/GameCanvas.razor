@@ -8,17 +8,13 @@
 
 <main class="fixed inset-0 grid place-items-center overflow-hidden bg-[#07060d]" aria-label="Double or Nothing">
     <h1 class="sr-only">Double or Nothing</h1>
-    <canvas @ref="_canvas" width="384" height="216" tabindex="0"
+    <canvas @ref="_canvas" width="384" height="216" tabindex="@(_ready ? 0 : -1)"
             class="block h-auto max-h-dvh w-[min(100vw,177.7778dvh)] touch-none select-none [image-rendering:pixelated]"
+            aria-hidden="@(_ready ? "false" : "true")"
             aria-label="Game screen. Use the mouse, touch, or the keyboard. Press Enter to start and M to toggle music.">
         Double or Nothing requires a browser with Canvas support.
     </canvas>
-    @if (!_ready)
-    {
-        <p class="absolute text-sm text-amber-100" role="status">
-            @(_failed ? "The game could not load. Reload the page to try again." : "Loading Double or Nothing…")
-        </p>
-    }
+    <GameLoading Ready="_ready" Failed="_failed" />
 </main>
 
 @code {
