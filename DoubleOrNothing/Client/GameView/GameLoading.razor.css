@@ -49,15 +49,19 @@
 }
 
 .loading-fill {
+    display: grid;
+    grid-template-columns: repeat(var(--loading-blocks), minmax(0, 1fr));
+    gap: 3px;
     height: 100%;
-    background: #eaa548;
-    box-shadow: inset 0 3px #ffe29a, inset 0 -3px #b8692a;
-    transform-origin: left center;
-    animation: loading-fill 4s cubic-bezier(0.12, 0.7, 0.23, 1) both;
 }
 
-.loading-screen[data-ready="true"] .loading-fill {
-    animation: none;
+.loading-fill[data-animate="true"] {
+    animation: loading-fill 1.2s steps(var(--loading-blocks), end) both;
+}
+
+.loading-fill span {
+    background: #eaa548;
+    box-shadow: inset 0 3px #ffe29a, inset 0 -3px #b8692a;
 }
 
 .loading-retry {
@@ -72,8 +76,8 @@
 }
 
 @keyframes loading-fill {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(0.9); }
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -82,8 +86,7 @@
         transition: none;
     }
 
-    .loading-fill {
+    .loading-fill[data-animate="true"] {
         animation: none;
-        transform: scaleX(0.4);
     }
 }

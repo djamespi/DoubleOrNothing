@@ -11,7 +11,14 @@
                 <img src="game/loading/label.png" width="38" height="9" alt="Loading..." />
             </p>
             <div class="loading-track" aria-hidden="true">
-                <div class="loading-fill"></div>
+                @* Keep the bar full when Blazor replaces the prerendered markup. *@
+                <div class="loading-fill" data-animate="@(RendererInfo.IsInteractive ? "false" : "true")"
+                     style="--loading-blocks: @BlockCount">
+                    @for (var i = 0; i < BlockCount; i++)
+                    {
+                        <span></span>
+                    }
+                </div>
             </div>
             <noscript><p>Enable JavaScript to play.</p></noscript>
         }
@@ -19,6 +26,8 @@
 </section>
 
 @code {
+    private const int BlockCount = 16;
+
     [Parameter] public bool Ready { get; set; }
     [Parameter] public bool Failed { get; set; }
 }
