@@ -12,9 +12,8 @@ const centered = { align: 'center' };
 export const progress = (t, start, end) => clamp((t - start) / (end - start), 0, 1);
 export const WIN_STREET = {
     rainEnd: 2.18,
-    jumpStart: 2.42,
-    jumpEnd: 3.16,
-    walkAway: 3.5,
+    jumps: [[2.36, 2.8], [2.94, 3.38]],
+    walkAway: 3.6,
     duration: 5.8
 };
 const PUDDLES = [[57, 187, 39], [181, 200, 57], [291, 181, 46]];
@@ -34,24 +33,29 @@ function drawPuddles(g, t, morning) {
 
 function drawWinner(g, t) {
     const exit = progress(t, 0.36, 1.55);
-    const jump = progress(t, WIN_STREET.jumpStart, WIN_STREET.jumpEnd);
-    const airborne = jump > 0 && jump < 1;
-    const arc = 4 * jump * (1 - jump);
     const stroll = Math.max(0, t - WIN_STREET.walkAway);
-    const x = 194 + exit * 45 + jump * 12 + stroll * 18;
+    const x = 194 + exit * 45 + stroll * 18;
     if (x >= W + 12) return;
 
+    let arc = 0;
+    let crouch = 0;
+    for (const [start, end] of WIN_STREET.jumps) {
+        const jump = progress(t, start, end);
+        arc += 4 * jump * (1 - jump);
+        crouch += 2 * Math.sin(Math.PI * progress(t, start - 0.12, start));
+    }
+    const airborne = arc > 0;
     const ground = lerp(160, 169, exit);
-    const crouch = 3 * Math.sin(Math.PI * progress(t, WIN_STREET.jumpStart - 0.18, WIN_STREET.jumpStart));
-    const recovery = 2 * Math.sin(Math.PI * progress(t, WIN_STREET.jumpEnd, WIN_STREET.walkAway));
-    const y = ground + crouch + recovery - 24 * arc;
+    const recovery = 2 * Math.sin(Math.PI * progress(t, WIN_STREET.jumps.at(-1)[1], WIN_STREET.walkAway));
+    const y = ground + crouch + recovery - 15 * arc;
     const walk = exit > 0 && exit < 1 ? (t - 0.36) * 9 : stroll > 0 ? stroll * 5.7 : undefined;
     g.alpha(progress(t, 0.16, 0.46), ()=>{
         g.alpha(0.42 - arc * 0.22, ()=>g.rect(x - 6, ground, 12, 1, P.ink0));
         drawPerson(g, x, y, {
-            facing: 1, t, walk: airborne ? 1.15 : walk, arm: airborne ? 'cheer' : undefined,
+            facing: 1, t, walk, arm: airborne ? 'cheer' : undefined,
             hat: true, smoke: true, rim: P.amber4, body: P.ink1
         });
+        if (airborne) g.text('!', x, y - 44, P.amber4, { ...centered, scale: 2, outline: P.ink0 });
     });
 }
 

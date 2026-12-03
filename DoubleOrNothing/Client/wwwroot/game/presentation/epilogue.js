@@ -54,7 +54,7 @@ function makeShots(run, win) {
             [0, ()=>{ audio.music('dawn'); audio.rain(0.48, false); }],
             [0.65, ()=>audio.step()], [0.92, ()=>audio.rain(0.23, false)], [1.18, ()=>audio.step()],
             [WIN_STREET.rainEnd, ()=>audio.rain(0, false)],
-            [WIN_STREET.jumpEnd, ()=>audio.step()],
+            ...WIN_STREET.jumps.map(([, land])=>[land, ()=>audio.step()]),
             [WIN_STREET.walkAway + 0.35, ()=>audio.step()], [WIN_STREET.walkAway + 0.9, ()=>audio.step()]
         ] : [[0, ()=>audio.rain(0.72, false)]]
     };

@@ -48,7 +48,7 @@ Isaac buys Father's Watch ($200), Wedding Band ($350), and Coupe Keys ($500). Ea
 
 ## Endings
 
-**The Ledger Burns** starts with Vane stamping the last page. The player burns the note, briefly remembers an heirloom they pawned if applicable, and climbs the stairs as the chain falls. Outside, the rain clears and dawn reflects in the puddles. The player pauses, leaps for joy, and walks away slowly.
+**The Ledger Burns** starts with Vane stamping the last page. The player burns the note, briefly remembers an heirloom they pawned if applicable, and climbs the stairs as the chain falls. Outside, the rain clears and dawn reflects in the puddles. The player pauses, jumps twice in place with an exclamation mark above their head, and walks away slowly.
 
 **Ink in the Red** opens on an empty chip tray, a short payment at dawn, or the unpaid balance on the fifth night. Vane closes the ledger and the casino lights go out one by one. The player stays at the foot of the locked stairs as the chain pulls taut. The final shot shows the street above in the rain.
 
