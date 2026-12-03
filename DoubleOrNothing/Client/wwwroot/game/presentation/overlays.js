@@ -121,8 +121,9 @@ export class Dialogue {
     shown = 0;
     acc = 0;
     done = false;
-    constructor(lines){
+    constructor(lines, { autoplay = false } = {}){
         this.lines = lines;
+        this.autoplay = autoplay;
     }
     get line() {
         return this.lines[this.i];
@@ -143,6 +144,7 @@ export class Dialogue {
                 if (ch === '.' || ch === ',' || ch === '?' || ch === '!') this.acc -= 5;
             }
         }
+        if (this.autoplay) return;
         const adv = game.input.pressed || game.input.key(' ', 'enter', 'e');
         if (adv) {
             game.input.consume();
@@ -187,7 +189,7 @@ export class Dialogue {
             g.text(line.slice(0, remaining), tx, py + textTop + i * BODY_LINE_HEIGHT, P.bone);
             remaining -= line.length + 1;
         }
-        if (!this.typing && Math.sin(t * 8) > -0.3) {
+        if (!this.autoplay && !this.typing && Math.sin(t * 8) > -0.3) {
             g.text('↓', x + w - 10, py + h - 9, P.amber3, {
                 size: 'sm'
             });

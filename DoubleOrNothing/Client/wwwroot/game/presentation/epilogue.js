@@ -1,12 +1,15 @@
 import { audio } from '../engine/audio.js';
-import { BODY_LINE_HEIGHT, measure, wrap } from '../engine/font.js';
-import { H, W } from '../engine/gfx.js';
+import { Gfx, H, W, offscreen } from '../engine/gfx.js';
 import { P } from '../engine/palette.js';
 import { drawButton } from './button-view.js';
 import { EpilogueArt, progress } from './epilogue-art.js';
+import { Dialogue } from './overlays.js';
 
 export const EPILOGUE_SKIP = [310, 2, 68, 13];
+const FRAME_RATE = 12;
+const FRAME_DURATION = 1 / FRAME_RATE;
 const STREET_DURATION = 4.4;
+const lastFrame = shot => Math.ceil(shot.duration * FRAME_RATE) - 1;
 const HEIRLOOM_LINES = {
     watch: "My father's watch. I still reach for it.",
     ring: 'I still feel the band on my hand.',
@@ -37,14 +40,15 @@ const LOSS_OPENINGS = {
 function makeShots(run, win) {
     const stairs = {
         id: 'stairs', duration: 3.75, draw: (art, g, t)=>art.drawStairs(g, t),
+        impact: win ? { at: 1.84, duration: 0.13, strength: 1 } : { at: 1.16, duration: 0.2, strength: 2 },
         cues: win ? [
             [0.63, ()=>audio.unlock()],
             [1.38, ()=>audio.door()],
-            [1.84, game=>{ audio.chain(); game.shake(1, 0.13); }],
+            [1.84, ()=>audio.chain()],
             [2.13, ()=>audio.step()], [2.61, ()=>audio.step()], [3.07, ()=>audio.step()]
         ] : [
             [0.78, ()=>audio.chain()],
-            [1.16, game=>{ audio.lock(); game.shake(2, 0.2); }]
+            [1.16, ()=>audio.lock()]
         ]
     };
     const street = {
@@ -62,11 +66,9 @@ function makeShots(run, win) {
             { id: 'office', duration: 1.85, draw: (art, g, t)=>art.drawOffice(g, t) },
             {
                 id: 'release', duration: 3.55, draw: (art, g, t)=>art.drawRelease(g, t),
-                subtitle: { at: 0.84, speaker: 'MR. VANE', text: "You don't owe me another night." },
-                cues: [
-                    [0.52, game=>{ audio.stamp(); game.shake(2, 0.18); }],
-                    [0.87, ()=>audio.voice(150)], [1.67, ()=>audio.paper()]
-                ]
+                dialogue: { at: 0.84, who: 'vane', text: "You don't owe me another night." },
+                impact: { at: 0.52, duration: 0.18, strength: 2 },
+                cues: [[0.52, ()=>audio.stamp()], [1.67, ()=>audio.paper()]]
             },
             {
                 id: 'burn', duration: 4.13, draw: (art, g, t)=>art.drawBurn(g, t),
@@ -75,7 +77,7 @@ function makeShots(run, win) {
         ];
         if (lost) shots.push({
             id: 'heirloom', duration: 2.15, draw: (art, g, t)=>art.drawHeirloom(g, t, lost.id),
-            subtitle: { at: 0.35, text: HEIRLOOM_LINES[lost.id] }
+            dialogue: { at: 0.35, text: HEIRLOOM_LINES[lost.id] }
         });
         return [...shots, stairs, street];
     }
@@ -84,12 +86,12 @@ function makeShots(run, win) {
     return [
         {
             id: 'loss', duration: 3.35, draw: opening.draw,
-            subtitle: { at: 0.85, text: opening.caption }, cues: opening.cues
+            dialogue: { at: 0.85, text: opening.caption }, cues: opening.cues
         },
         {
             id: 'close', duration: 3.35, draw: (art, g, t)=>art.drawClosed(g, t),
-            subtitle: { at: 1.05, speaker: 'MR. VANE', text: 'The tables are closed. Your account is still open.' },
-            cues: [[0.37, ()=>audio.paper()], [1.19, ()=>audio.stamp()], [1.39, ()=>audio.voice(150)]]
+            dialogue: { at: 1.05, who: 'vane', text: 'The tables are closed. Your account is still open.' },
+            cues: [[0.37, ()=>audio.paper()], [1.19, ()=>audio.stamp()]]
         },
         {
             id: 'hall', duration: 3.5, draw: (art, g, t)=>art.drawHall(g, t),
@@ -100,28 +102,14 @@ function makeShots(run, win) {
     ];
 }
 
-function drawSubtitle(g, subtitle, time, duration) {
-    if (!subtitle) return;
-    const opacity = progress(time, subtitle.at, subtitle.at + 0.22) * (1 - progress(time, duration - 0.29, duration));
-    if (!opacity) return;
-    const lines = wrap(subtitle.text, 306);
-    const w = 20 + Math.max(measure(subtitle.speaker ?? '', 1, 'sm'), ...lines.map(line=>measure(line)));
-    const heading = subtitle.speaker ? 9 : 0;
-    const h = 10 + heading + lines.length * BODY_LINE_HEIGHT;
-    const x = Math.floor((W - w) / 2);
-    const y = H - h - 13;
-    g.alpha(opacity, ()=>{
-        g.rect(x + 2, y + 2, w, h, P.ink0);
-        g.panel(x, y, w, h, P.ink0, P.ink3, P.amber1);
-        if (subtitle.speaker) g.text(subtitle.speaker, x + 9, y + 5, P.amber3, { size: 'sm' });
-        for (const [i, line] of lines.entries()) g.text(line, x + 9, y + 5 + heading + i * BODY_LINE_HEIGHT, P.bone);
-    });
-}
-
 export class Epilogue {
     index = 0;
     cueIndex = 0;
     time = 0;
+    frame = 0;
+    renderedShot = null;
+    renderedFrame = -1;
+    dialogue = null;
     done = false;
 
     constructor(game, win) {
@@ -130,6 +118,8 @@ export class Epilogue {
         this.title = win ? 'THE LEDGER BURNS' : 'INK IN THE RED';
         this.art = new EpilogueArt(game.run, win);
         this.shots = makeShots(game.run, win);
+        this.canvas = offscreen(W, H, ()=>{});
+        this.graphics = new Gfx(this.canvas.getContext('2d'));
     }
     enter() {
         audio.music(this.win ? 'office' : 'ruin');
@@ -145,7 +135,16 @@ export class Epilogue {
             const step = Math.min(remaining, shot.duration - this.time);
             this.time += step;
             remaining -= step;
-            this.art.update(shot.id, step);
+            const frame = Math.min(Math.floor(this.time * FRAME_RATE), lastFrame(shot));
+            while (this.frame < frame) {
+                this.frame++;
+                this.art.update(shot.id, FRAME_DURATION);
+            }
+            if (shot.dialogue && this.time >= shot.dialogue.at) {
+                this.dialogue ??= new Dialogue([shot.dialogue], { autoplay: true });
+                const typingTime = Math.min(step, this.time - shot.dialogue.at);
+                this.dialogue.update(typingTime, this.game);
+            }
             const cues = shot.cues ?? [];
             while (this.cueIndex < cues.length && this.time >= cues[this.cueIndex][0]) {
                 const [, play] = cues[this.cueIndex++];
@@ -155,21 +154,44 @@ export class Epilogue {
                 this.index++;
                 this.time = 0;
                 this.cueIndex = 0;
+                this.frame = 0;
+                this.dialogue = null;
                 if (this.index === this.shots.length) this.finish();
             }
         }
     }
+    drawShot(g, shot, frame) {
+        if (this.renderedShot !== shot || this.renderedFrame !== frame) {
+            const view = this.graphics;
+            const time = frame * FRAME_DURATION;
+            view.rect(0, 0, W, H, P.ink0);
+            const impact = shot.impact;
+            view.ctx.save();
+            if (impact && time >= impact.at && time < impact.at + impact.duration) {
+                view.ctx.translate(frame % 2 ? -impact.strength : impact.strength, frame % 2);
+            }
+            shot.draw(this.art, view, time);
+            view.ctx.restore();
+            const out = shot.id === 'street' ? 1 : 1 - progress(time, shot.duration - 0.24, shot.duration);
+            const visibility = progress(time, 0, 0.29) * out;
+            view.dither(0, 0, W, H, P.ink0, (1 - visibility) * 16);
+            this.renderedShot = shot;
+            this.renderedFrame = frame;
+        }
+        g.sprite(this.canvas, 0, 0);
+    }
+    drawFinalShot(g) {
+        const shot = this.shots.at(-1);
+        this.drawShot(g, shot, lastFrame(shot));
+    }
     draw(g, skipHover, skipPressed) {
         if (this.done) return;
         const shot = this.shots[this.index];
-        shot.draw(this.art, g, this.time);
-        const out = shot.id === 'street' ? 1 : 1 - progress(this.time, shot.duration - 0.24, shot.duration);
-        const visibility = progress(this.time, 0, 0.29) * out;
-        if (visibility < 1) g.alpha(1 - visibility, ()=>g.rect(0, 0, W, H, P.ink0));
+        this.drawShot(g, shot, this.frame);
         g.rect(0, 0, W, 16, P.ink0);
         g.rect(0, H - 10, W, 10, P.ink0);
         g.text(this.title, 8, 6, this.win ? P.amber3 : P.red4, { size: 'sm' });
-        drawSubtitle(g, shot.subtitle, this.time, shot.duration);
+        if (this.time < shot.duration - 0.24) this.dialogue?.draw(g, this.frame * FRAME_DURATION);
         drawButton(g, ...EPILOGUE_SKIP, 'Skip', { key: 'escape', cap: 'ESC', hover: skipHover, pressed: skipPressed });
     }
 }

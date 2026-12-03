@@ -2,7 +2,7 @@ import { audio } from '../../engine/audio.js';
 import { H, W, clamp } from '../../engine/gfx.js';
 import { P } from '../../engine/palette.js';
 import { drawPerson } from '../art.js';
-import { Office, Street, drawWalker } from '../backdrops.js';
+import { Office } from '../backdrops.js';
 import { Epilogue, EPILOGUE_SKIP } from '../epilogue.js';
 import { money } from '../game-catalog.js';
 import { TitleScene } from './title.js';
@@ -41,7 +41,7 @@ export class EndingScene {
                 this.epilogue.update(dt);
             }
             if (this.epilogue.done) {
-                this.summaryBackdrop = this.win ? new Street(true) : new Office(false);
+                if (!this.win) this.summaryBackdrop = new Office(false);
                 audio.music(this.win ? 'dawn' : 'ruin');
                 audio.rain(this.win ? 0 : 0.8, !this.win);
             }
@@ -49,7 +49,7 @@ export class EndingScene {
         }
 
         this.summaryTime += dt;
-        this.summaryBackdrop.update(dt);
+        this.summaryBackdrop?.update(dt);
         if (this.summaryTime >= 0.6 && (input.key('enter', ' ') || input.pressed)) {
             input.consume();
             audio.select();
@@ -64,9 +64,7 @@ export class EndingScene {
         const r = this.run;
         const t = this.summaryTime;
         if (this.win) {
-            this.summaryBackdrop.draw(g, t);
-            const x = 192 + t * 18;
-            drawWalker(g, x, 166, t, x < 420, 1, P.amber4);
+            this.epilogue.drawFinalShot(g);
         } else {
             this.summaryBackdrop.draw(g, t, 'angry');
             g.alpha(0.35, ()=>g.rect(0, 0, W, H, P.red0));
