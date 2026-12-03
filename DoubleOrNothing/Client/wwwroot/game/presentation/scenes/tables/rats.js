@@ -191,7 +191,11 @@ export class RatsScene {
         const odds = this.rats[this.pick].odds;
         this.call = `${NAMES[this.winner]} wins!`;
         this.callT = 3;
-        const net = game.settle('rats', game.rules.call('RatProfit', this.wager, odds, won), won ? `${NAMES[this.pick]} won` : `${NAMES[this.pick]} lost`);
+        const profit = game.rules.call('RatProfit', this.wager, odds, won);
+        const refund = Math.floor(this.wager / 2);
+        const insured = !won && refund > 0 && game.change('useCharm', 'track-ticket');
+        const note = won ? `${NAMES[this.pick]} won` : `${NAMES[this.pick]} lost`;
+        const net = game.settle('rats', profit + (insured ? refund : 0), insured ? `${note} · Track Ticket` : note);
         if (won) {
             audio.win(odds >= 5);
             game.coinBurst(FINISH, LANE_Y + this.pick * LANE_H + 10, 30 + odds * 5);
@@ -206,10 +210,10 @@ export class RatsScene {
         } else {
             audio.lose();
             game.shake(3, 0.3);
-            this.say(`${NAMES[this.pick]} tripped over his own tail.`);
+            this.say(insured ? 'Track Ticket used. You get half back.' : `${NAMES[this.pick]} tripped over his own tail.`);
             this.result = {
                 title: 'LOST BY A WHISKER',
-                sub: `${NAMES[this.winner]} won · ${money(net)}`,
+                sub: insured ? `Track Ticket · ${money(refund)} back` : `${NAMES[this.winner]} won · ${money(net)}`,
                 c: P.red3,
                 t: 0
             };

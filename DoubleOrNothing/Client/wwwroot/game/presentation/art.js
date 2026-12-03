@@ -649,6 +649,26 @@ export function icon(id) {
                 ], P.red3, 0, 9);
             pb.rect(3, 3, 3, 3, P.amber4);
             break;
+        case 'second-chance':
+            pb.rect(1, 2, 5, 7, P.teal);
+            pb.rect(3, 0, 5, 7, P.bone);
+            pb.rect(5, 2, 1, 3, P.red2);
+            pb.rect(4, 3, 3, 1, P.red2);
+            break;
+        case 'track-ticket':
+            pb.rect(0, 2, 9, 5, P.amber3);
+            pb.set(0, 4, null);
+            pb.set(8, 4, null);
+            pb.rect(2, 3, 1, 3, P.wood2);
+            pb.rect(4, 3, 3, 1, P.bone);
+            pb.rect(4, 5, 2, 1, P.wood2);
+            break;
+        case 'green-token':
+            pb.circle(4.5, 4.5, 4, P.green3);
+            pb.circle(4.5, 4.5, 2.6, P.green2);
+            pb.rect(3, 2, 3, 5, P.green4);
+            pb.rect(4, 3, 1, 3, P.green2);
+            break;
         case 'note':
             pb.rect(5, 0, 1, 7, P.pale);
             pb.rect(5, 0, 3, 1, P.pale);

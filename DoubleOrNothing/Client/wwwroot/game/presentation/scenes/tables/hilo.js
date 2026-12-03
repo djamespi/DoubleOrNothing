@@ -127,9 +127,15 @@ export class HiLoScene {
             this.slideT = 0;
             return;
         }
-        if (outcome === 'push') {
-            audio.push();
-            this.say('Same rank. A push. Call again.');
+        const saved = outcome === 'loss' && game.change('useCharm', 'second-chance');
+        if (outcome === 'push' || saved) {
+            if (saved) {
+                audio.sparkle();
+                this.say('Second Chance used. Your pot stays.');
+            } else {
+                audio.push();
+                this.say('Same rank. A push. Call again.');
+            }
             this.history.push(this.cur);
             this.cur = n;
             this.next = null;

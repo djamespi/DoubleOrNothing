@@ -4,6 +4,7 @@ import { H, W, clamp } from '../../engine/gfx.js';
 import { P } from '../../engine/palette.js';
 import { icon, portrait } from '../art.js';
 import { drawWalker } from '../backdrops.js';
+import { drawButton } from '../button-view.js';
 import { bubble } from '../overlays.js';
 import { CHARMS, GAMES, gameSpec, money, unlocked } from '../game-catalog.js';
 import { BlackjackScene } from './tables/blackjack.js';
@@ -17,6 +18,8 @@ import { SlotsScene } from './tables/slots.js';
 import { FloorBackdrop, SPOTS, WORLD_W } from '../floor-backdrop.js';
 
 const FEET = 198;
+const SHOP_ROW_HEIGHT = 24;
+const SHOP_ROW_STEP = 26;
 const isTable = id => GAMES.some(table => table.id === id);
 
 const QUIPS = {
@@ -95,6 +98,8 @@ export class FloorScene {
     stepAcc = 0;
     cam = 0;
     menu = null;
+    shopScroll = 0;
+    shopDragOffset = null;
     barks = null;
     barkCooldown = 2;
     nightCard;
@@ -134,6 +139,8 @@ export class FloorScene {
         }
         if (id === 'bar') {
             this.menu = 'shop';
+            this.shopScroll = 0;
+            this.shopDragOffset = null;
             audio.select();
             return;
         }
@@ -468,37 +475,96 @@ export class FloorScene {
         return {
             x,
             y,
-            w
+            w,
+            h
         };
+    }
+    drawShopScrollbar(g, x, y, height, contentHeight) {
+        const game = this.game;
+        const input = game.input;
+        const maxScroll = contentHeight - height;
+        const thumbHeight = Math.max(12, Math.round(height * height / contentHeight));
+        const travel = height - thumbHeight;
+        const hover = !game.tut && input.over(x - 4, y, 16, height);
+        const thumbY = y + Math.round(this.shopScroll * travel / maxScroll);
+
+        if (!input.down && !input.released) this.shopDragOffset = null;
+        if (hover && input.pressed) {
+            const offset = input.my - thumbY;
+            this.shopDragOffset = offset >= 0 && offset < thumbHeight ? offset : thumbHeight / 2;
+            input.consume();
+        }
+        if (this.shopDragOffset !== null) {
+            this.shopScroll = clamp((input.my - y - this.shopDragOffset) * maxScroll / travel, 0, maxScroll);
+            game.cursor = 'grabbing';
+            if (!input.down) this.shopDragOffset = null;
+        } else if (hover) game.cursor = 'grab';
+
+        const top = y + Math.round(this.shopScroll * travel / maxScroll);
+        g.rect(x, y, 8, height, P.ink0);
+        g.frame(x, y, 8, height, P.ink3);
+        g.rect(x + 1, top, 6, thumbHeight, hover || this.shopDragOffset !== null ? P.amber3 : P.amber2);
+        g.rect(x + 2, top + 1, 4, 1, P.amber4);
     }
     drawShop(g) {
         const game = this.game;
         const r = game.run;
-        const { x, y, w } = this.menuFrame(g, 'sal', "SAL'S BACK SHELF", 'Charms for the desperate. One use each. Vane never checks sleeves... mostly.');
+        const input = game.input;
+        const { x, y, w, h } = this.menuFrame(g, 'sal', "SAL'S BACK SHELF", 'Charms for the desperate. One use each. Vane never checks sleeves... mostly.');
+        if (!this.menu) return;
+
+        const listX = x + 6;
+        const listY = y + 56;
+        const listWidth = w - 26;
+        const listHeight = h - 64;
+        const listBottom = listY + listHeight;
+        const contentHeight = (CHARMS.length - 1) * SHOP_ROW_STEP + SHOP_ROW_HEIGHT;
+        if (contentHeight > listHeight) {
+            const wheel = input.over(listX, listY, w - 12, listHeight) ? input.scrollY : 0;
+            const rows = Number(input.key('arrowdown')) - Number(input.key('arrowup'));
+            this.shopScroll = clamp(this.shopScroll + wheel + rows * SHOP_ROW_STEP, 0, contentHeight - listHeight);
+            this.drawShopScrollbar(g, x + w - 14, listY, listHeight, contentHeight);
+        }
+        const buyX = listX + listWidth - 80;
+        const scroll = Math.round(this.shopScroll);
+        g.ctx.save();
+        g.ctx.beginPath();
+        g.ctx.rect(listX, listY, listWidth, listHeight);
+        g.ctx.clip();
         CHARMS.forEach((c, i)=>{
-            const ry = y + 60 + i * 30;
-            g.rect(x + 6, ry, w - 12, 27, i % 2 ? P.ink1 : P.ink2);
-            g.sprite(icon(c.id), x + 12, ry + 9);
+            const ry = listY + i * SHOP_ROW_STEP - scroll;
+            const visibleTop = Math.max(ry, listY);
+            const visibleBottom = Math.min(ry + SHOP_ROW_HEIGHT, listBottom);
+            if (visibleTop >= visibleBottom) return;
+            g.rect(listX, ry, listWidth, SHOP_ROW_HEIGHT, i % 2 ? P.ink1 : P.ink2);
+            g.sprite(icon(c.id), x + 12, ry + 7);
             g.text(c.name, x + 26, ry + 4, P.bone);
             g.text(c.where, x + 26 + measure(c.name) + 6, ry + 4, P.slate);
-            g.text(c.desc, x + 26, ry + 16, P.pale);
+            g.text(c.desc, x + 26, ry + 14, P.pale);
             const owned = r.charms[c.id];
-            if (owned) g.text(`X${owned}`, x + w - 92, ry + 10, P.amber3, {
+            if (owned) g.text(`X${owned}`, buyX - 8, ry + 9, P.amber3, {
                 align: 'right'
             });
-            game.tip(`charm-${c.id}`, x + 6, ry, w - 100, 27, `${c.name}: ${c.desc} Works at ${c.where}.`);
-            if (game.button(`buy${c.id}`, x + w - 84, ry + 7, 72, 14, money(c.cost), {
-                key: String(i + 1),
+            game.tip(`charm-${c.id}`, listX, visibleTop, buyX - listX, visibleBottom - visibleTop, `${c.name}: ${c.desc} Works at ${c.where}.`);
+            const buyY = ry + 5;
+            const price = money(c.cost);
+            const options = {
+                key: i < 9 ? String(i + 1) : undefined,
                 tone: 'gold',
                 disabled: r.cash < c.cost,
-                tip: `Buy for ${money(c.cost)}. Press ${i + 1}.`
-            })) {
-                game.change('buyCharm', c.id);
+                tip: `Buy for ${price}.`
+            };
+            if (buyY < listY || buyY + 14 > listBottom || this.shopDragOffset !== null) {
+                drawButton(g, buyX, buyY, 72, 14, price, options);
+                return;
+            }
+            if (game.button(`buy${c.id}`, buyX, buyY, 72, 14, price, options) && game.change('buyCharm', c.id)) {
                 audio.sparkle();
                 audio.chip();
                 game.say(`${c.name} tucked away`);
             }
         });
+        g.ctx.restore();
     }
     drawPawn(g) {
         const game = this.game;

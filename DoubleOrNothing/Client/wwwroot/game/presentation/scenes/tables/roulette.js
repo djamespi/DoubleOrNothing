@@ -231,8 +231,11 @@ export class RouletteScene {
         const bet = this.sel;
         const payout = game.rules.call('RoulettePayout', bet.id, n);
         const won = payout > 0;
+        const refunded = !won && n === 0 && bet.pays === 1 && game.change('useCharm', 'green-token');
+        const profit = won ? this.wager * payout : refunded ? 0 : -this.wager;
+        const note = `${n} on ${bet.label.toLowerCase()}`;
         audio.diceHit(1);
-        const net = game.settle('roulette', won ? this.wager * payout : -this.wager, `${n} on ${bet.label.toLowerCase()}`);
+        const net = game.settle('roulette', profit, refunded ? `${note} · Green Token` : note);
         const name = `${n} ${n === 0 ? 'green' : REDS.has(n) ? 'red' : 'black'}`;
         if (won) {
             const big = bet.pays >= 35;
@@ -248,6 +251,15 @@ export class RouletteScene {
                 title: big ? 'STRAIGHT UP!!' : 'WINNER',
                 sub: `${name} · +${money(net)}`,
                 c: P.amber4,
+                t: 0
+            };
+        } else if (refunded) {
+            audio.push();
+            this.say('Green Token used. Take back your stake.');
+            this.result = {
+                title: 'STAKE RETURNED',
+                sub: `Green Token · ${money(this.wager)} back`,
+                c: P.green4,
                 t: 0
             };
         } else {

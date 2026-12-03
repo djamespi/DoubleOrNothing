@@ -37,6 +37,11 @@ From left to right, the floor contains the exit stairs, Sal's bar, six tables, I
 | Loaded Die | $150 | Turn one skull into a six when exactly one skull appears on the roll. |
 | Brass Magnet | $160 | Nudge one slot reel up or down by one symbol. |
 | Double Marker | $140 | Arm it to double profit on the next win and then spend one marker. |
+| Second Chance | $100 | In Midnight Hi-Lo, automatically keeps the pot after a wrong call and continues with the revealed card. |
+| Track Ticket | $60 | In Rat Race, automatically refunds half of a losing stake, rounded down. |
+| Green Token | $50 | In Red Wheel, automatically returns the stake when zero beats an even-money bet. |
+
+Browse Sal's shop with the mouse wheel, the up and down arrow keys, or the scrollbar. Press the number shown on a visible price button to buy that item.
 
 Isaac buys Father's Watch ($200), Wedding Band ($350), and Coupe Keys ($500). Each can be sold once. When the player is short before the final dawn, Vane can take remaining heirlooms toward raising the required cash.
 

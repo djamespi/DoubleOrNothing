@@ -5,6 +5,7 @@ export class Input {
     down = false;
     pressed = false;
     released = false;
+    scrollY = 0;
     keys = new Set();
     hit = new Set();
     el = null;
@@ -16,6 +17,7 @@ export class Input {
             const r = el.getBoundingClientRect();
             this.mx = (e.clientX - r.left) / r.width * W;
             this.my = (e.clientY - r.top) / r.height * H;
+            return r;
         };
         const gesture = ()=>{
             if (!this.gestured) {
@@ -35,6 +37,16 @@ export class Input {
             this.down = false;
             this.released = true;
         };
+        const cancel = ()=>{
+            this.down = false;
+            this.pressed = false;
+        };
+        const wheel = (e)=>{
+            if (e.ctrlKey) return;
+            const bounds = pos(e);
+            const scale = e.deltaMode === 1 ? 12 : e.deltaMode === 2 ? H : H / bounds.height;
+            this.scrollY += e.deltaY * scale;
+        };
         const kd = (e)=>{
             gesture();
             const k = e.key.toLowerCase();
@@ -49,10 +61,16 @@ export class Input {
             this.keys.add(k);
         };
         const ku = (e)=>this.keys.delete(e.key.toLowerCase());
-        const blur = ()=>this.keys.clear();
+        const blur = ()=>{
+            this.keys.clear();
+            cancel();
+            this.scrollY = 0;
+        };
         el.addEventListener('pointermove', move);
         el.addEventListener('pointerdown', down);
+        el.addEventListener('wheel', wheel, { passive: true });
         window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', cancel);
         window.addEventListener('keydown', kd);
         window.addEventListener('keyup', ku);
         window.addEventListener('blur', blur);
@@ -62,7 +80,9 @@ export class Input {
             this.hit.clear();
             el.removeEventListener('pointermove', move);
             el.removeEventListener('pointerdown', down);
+            el.removeEventListener('wheel', wheel);
             window.removeEventListener('pointerup', up);
+            window.removeEventListener('pointercancel', cancel);
             window.removeEventListener('keydown', kd);
             window.removeEventListener('keyup', ku);
             window.removeEventListener('blur', blur);
@@ -87,6 +107,7 @@ export class Input {
     endFrame() {
         this.pressed = false;
         this.released = false;
+        this.scrollY = 0;
         this.hit.clear();
     }
 }

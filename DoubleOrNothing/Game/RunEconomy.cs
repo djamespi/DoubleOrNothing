@@ -27,9 +27,10 @@ public sealed class RunEconomy
             return false;
         }
 
-        if (checkpoint.Charms is null || checkpoint.Charms.Count != run.Charms.Count ||
-            run.Charms.Keys.Any(id => !checkpoint.Charms.TryGetValue(id, out var count) || count < 0) ||
-            (checkpoint.MarkerArmed && checkpoint.Charms["marker"] == 0) ||
+        // A checkpoint from an older catalog starts with zero of any newly added charm.
+        if (checkpoint.Charms is null ||
+            checkpoint.Charms.Any(item => !run.Charms.ContainsKey(item.Key) || item.Value < 0) ||
+            (checkpoint.MarkerArmed && checkpoint.Charms.GetValueOrDefault("marker") == 0) ||
             checkpoint.Tried is null || checkpoint.Tried.Any(id => !GameCatalog.Tables.Any(table => table.Id == id && table.Night <= checkpoint.Night)) ||
             checkpoint.Pawned is null || checkpoint.Pawned.Any(id => !run.Heirlooms.Any(item => item.Id == id)) ||
             checkpoint.Ledger is null || checkpoint.Ledger.Length == 0 || checkpoint.Ledger.Any(entry => entry is null ||
