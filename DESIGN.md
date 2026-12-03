@@ -52,7 +52,7 @@ Isaac buys Father's Watch ($200), Wedding Band ($350), and Coupe Keys ($500). Ea
 
 **Ink in the Red** opens on an empty chip tray, a short payment at dawn, or the unpaid balance on the fifth night. Vane closes the ledger and the casino lights go out one by one. The player stays at the foot of the locked stairs as the chain pulls taut. The final shot shows the street above in the rain.
 
-The epilogues advance automatically with stepped pixel animation and the prologue's portrait dialogue panels. Press Escape or click Skip to go straight to the run summary, which includes nights reached, hands played, biggest win, best streak, heirlooms kept, and remaining cash or debt. The winning summary holds the last frame of the dawn street shot.
+The epilogues advance automatically with smooth animation and the prologue's portrait dialogue panels. Press Escape or click Skip to go straight to the run summary, which includes nights reached, hands played, biggest win, best streak, heirlooms kept, and remaining cash or debt. The final street shot continues animating behind the summary for both endings.
 
 ## Art, sound, and persistence
 

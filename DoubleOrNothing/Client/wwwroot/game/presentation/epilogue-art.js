@@ -131,8 +131,6 @@ export class EpilogueArt {
         this.win = win;
         this.night = new Street(false, { weather: false });
         this.dawn = new Street(true);
-        this.dawnView = offscreen(W, H, ()=>{});
-        this.dawnGfx = new Gfx(this.dawnView.getContext('2d'));
         this.rain = new Rain(170, 162, 214);
         this.office = win ? new Office(false) : null;
         this.officeView = win ? offscreen(W, H, ()=>{}) : null;
@@ -415,18 +413,8 @@ export class EpilogueArt {
     }
     drawStreet(g, t, duration) {
         const morning = ease.inOut(progress(t, 0, duration * 0.79));
-        const daylight = Math.round(morning * 16);
-        if (daylight < 16) this.night.draw(g, t);
-        if (daylight === 16) this.dawn.draw(g, t);
-        else if (daylight > 0) {
-            const view = this.dawnGfx;
-            this.dawn.draw(view, t);
-            view.ctx.save();
-            view.ctx.globalCompositeOperation = 'destination-in';
-            view.dither(0, 0, W, H, P.bone, daylight);
-            view.ctx.restore();
-            g.sprite(this.dawnView, 0, 0);
-        }
+        if (morning < 1) this.night.draw(g, t);
+        g.alpha(morning, ()=>this.dawn.draw(g, t));
         if (!this.win) g.alpha(0.12 + morning * 0.16, ()=>g.rect(0, 0, W, H, P.dusk));
         const light = morning * (this.win ? 1 : 0.55);
         g.alpha(light * 0.42, ()=>{
@@ -443,10 +431,11 @@ export class EpilogueArt {
                 g.rect(191 - doorWidth / 2, 126, doorWidth, 34, P.ink0);
                 g.rect(191 - doorWidth / 2, 128, 1, 32, P.amber4);
             }
-            const walkTime = Math.min(t, duration);
-            const x = 194 + Math.max(0, walkTime - 0.55) * 39;
+            const x = 194 + Math.max(0, t - 0.55) * 39;
             const y = lerp(160, 169, progress(t, 0.35, 1.43));
-            g.alpha(progress(t, 0.16, 0.46), ()=>drawWalker(g, x, y, walkTime, walkTime < duration, 1, P.amber4));
+            if (x < W + 12) {
+                g.alpha(progress(t, 0.16, 0.46), ()=>drawWalker(g, x, y, t, true, 1, P.amber4));
+            }
         }
         const rain = this.win ? (1 - progress(t, 0, duration * 0.63)) * 0.46 : 0.51;
         if (rain > 0) this.rain.draw(g, rain);

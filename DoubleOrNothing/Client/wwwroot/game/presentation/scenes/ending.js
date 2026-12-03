@@ -1,8 +1,6 @@
 import { audio } from '../../engine/audio.js';
 import { H, W, clamp } from '../../engine/gfx.js';
 import { P } from '../../engine/palette.js';
-import { drawPerson } from '../art.js';
-import { Office } from '../backdrops.js';
 import { Epilogue, EPILOGUE_SKIP } from '../epilogue.js';
 import { money } from '../game-catalog.js';
 import { TitleScene } from './title.js';
@@ -16,7 +14,6 @@ const OUTCOMES = {
 
 export class EndingScene {
     summaryTime = 0;
-    summaryBackdrop = null;
     skipHover = false;
 
     constructor(game) {
@@ -41,15 +38,14 @@ export class EndingScene {
                 this.epilogue.update(dt);
             }
             if (this.epilogue.done) {
-                if (!this.win) this.summaryBackdrop = new Office(false);
                 audio.music(this.win ? 'dawn' : 'ruin');
-                audio.rain(this.win ? 0 : 0.8, !this.win);
+                audio.rain(this.win ? 0 : 0.72, false);
             }
             return;
         }
 
         this.summaryTime += dt;
-        this.summaryBackdrop?.update(dt);
+        this.epilogue.updateSummaryBackground(dt);
         if (this.summaryTime >= 0.6 && (input.key('enter', ' ') || input.pressed)) {
             input.consume();
             audio.select();
@@ -63,15 +59,7 @@ export class EndingScene {
     drawSummary(g) {
         const r = this.run;
         const t = this.summaryTime;
-        if (this.win) {
-            this.epilogue.drawFinalShot(g);
-        } else {
-            this.summaryBackdrop.draw(g, t, 'angry');
-            g.alpha(0.35, ()=>g.rect(0, 0, W, H, P.red0));
-            drawPerson(g, 60, 210, {
-                facing: 1, t, apron: true, hair: 'slick', rim: P.red3, arm: 'deal'
-            });
-        }
+        this.epilogue.drawSummaryBackground(g, t);
         const kept = r.heirlooms.filter(item=>!item.pawned).length;
         const stats = [
             ['Nights', `${r.night} / ${r.maxNights}`],
