@@ -326,16 +326,17 @@ class AudioEngine {
         const tr = this.track;
         if (!ctx || !tr) return;
         const beat = 60 / tr.bpm;
+        const stepsPerBar = tr.stepsPerBar ?? 8;
         while(this.nextTime < ctx.currentTime + 0.14){
-            const s = this.seqStep % 8;
-            const bar = Math.floor(this.seqStep / 8) % tr.chords.length;
+            const s = this.seqStep % stepsPerBar;
+            const bar = Math.floor(this.seqStep / stepsPerBar) % tr.chords.length;
             const off = s % 2 === 1;
             const beatStart = this.nextTime - (off ? beat * tr.swing : 0);
             this.playStep(tr, bar, s, this.nextTime, beat);
             if (off) this.nextTime = beatStart + beat;
             else this.nextTime = this.nextTime + beat * tr.swing;
             this.seqStep++;
-            if (this.seqStep % (8 * tr.chords.length) === 0) this.loop++;
+            if (this.seqStep % (stepsPerBar * tr.chords.length) === 0) this.loop++;
         }
     }
     playStep(tr, bar, s, t, beat) {
@@ -372,11 +373,13 @@ class AudioEngine {
             ];
             this.bassNote(t, notes[q], beat * 0.9);
         } else if (tr.bass === 'half' && (s === 0 || s === 4)) {
-            this.bassNote(t, s === 0 ? root : chord[2] - 12, beat * 1.9);
+            this.bassNote(t, s === 0 ? root : chord[2] - 12, beat * 1.9, tr.bassVol);
         } else if (tr.bass === 'root' && s === 0) {
-            this.bassNote(t, root, beat * 3.6);
+            this.bassNote(t, root, beat * (tr.stepsPerBar ?? 8) / 2 * 0.9, tr.bassVol);
         }
-        if (tr.comp === 'charleston' && (s === 0 || s === 3)) {
+        if (tr.chordSteps?.includes(s)) {
+            this.keys(t, [chord[1], chord[3]], beat * 0.6, 0.026, 0.1);
+        } else if (tr.comp === 'charleston' && (s === 0 || s === 3)) {
             this.keys(t, chord.slice(1), s === 0 ? beat * 0.6 : beat * 0.9, s === 0 ? 0.035 : 0.045);
         } else if (tr.comp === 'pad' && s === 0) {
             this.keys(t, chord, beat * 3.8, 0.03);
@@ -414,19 +417,19 @@ class AudioEngine {
         g.gain.setTargetAtTime(peak * 0.55, t + a, dur * 0.4);
         g.gain.setTargetAtTime(0.0001, t + dur, rel);
     }
-    bassNote(t, m, dur) {
+    bassNote(t, m, dur, vol = 0.2) {
         const ctx = this.ctx;
         const o = ctx.createOscillator();
         o.type = 'triangle';
         o.frequency.value = hz(m);
         const g = ctx.createGain();
-        this.env(g, t, 0.006, 0.2, dur, 0.05);
+        this.env(g, t, 0.006, vol, dur, 0.05);
         o.connect(g);
         g.connect(this.musicBus);
         o.start(t);
         o.stop(t + dur + 0.4);
     }
-    keys(t, notes, dur, vol) {
+    keys(t, notes, dur, vol, reverb = 0.5) {
         const ctx = this.ctx;
         for (const m of notes){
             const g = ctx.createGain();
@@ -459,7 +462,7 @@ class AudioEngine {
             }
             g.connect(this.musicBus);
             const send = ctx.createGain();
-            send.gain.value = 0.5;
+            send.gain.value = reverb;
             g.connect(send);
             send.connect(this.musicReverb);
         }
@@ -488,6 +491,30 @@ class AudioEngine {
     }
     leadNote(tr, t, m, dur) {
         const ctx = this.ctx;
+        if (tr.lead === 'piano') {
+            this.keys(t, [m], dur, tr.leadVol, 0.12);
+            return;
+        }
+        if (tr.lead === 'reed' || tr.lead === 'mallet') {
+            const mallet = tr.lead === 'mallet';
+            const voice = ctx.createOscillator();
+            const gain = ctx.createGain();
+            voice.type = mallet ? 'sine' : 'triangle';
+            voice.frequency.value = hz(m);
+            if (mallet) {
+                dur = Math.min(dur, 0.55);
+                gain.gain.setValueAtTime(0.0001, t);
+                gain.gain.linearRampToValueAtTime(tr.leadVol, t + 0.008);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.09);
+            } else {
+                this.env(gain, t, 0.045, tr.leadVol, dur, 0.04);
+            }
+            voice.connect(gain);
+            gain.connect(this.musicBus);
+            voice.start(t);
+            voice.stop(t + dur + 0.25);
+            return;
+        }
         const g = ctx.createGain();
         if (tr.lead === 'bell') {
             g.gain.setValueAtTime(tr.leadVol, t);
