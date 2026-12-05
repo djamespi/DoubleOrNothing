@@ -1,4 +1,17 @@
 import { H, W } from './gfx.js';
+
+function cursorImage(file, x, y, fallback) {
+    const url = new URL(`../cursors/${file}.png`, import.meta.url);
+    return `url("${url.href}") ${x} ${y}, ${fallback}`;
+}
+
+const cursors = {
+    default: cursorImage('arrow', 2, 0, 'default'),
+    pointer: cursorImage('point', 11, 1, 'pointer'),
+    grab: cursorImage('open-hand', 16, 16, 'grab'),
+    grabbing: cursorImage('closed-hand', 16, 16, 'grabbing')
+};
+
 export class Input {
     mx = -100;
     my = -100;
@@ -13,6 +26,8 @@ export class Input {
     gestured = false;
     attach(el) {
         this.el = el;
+        const previousCursor = el.style.cursor;
+        this.setCursor('default');
         const pos = (e)=>{
             const r = el.getBoundingClientRect();
             this.mx = (e.clientX - r.left) / r.width * W;
@@ -75,6 +90,7 @@ export class Input {
         window.addEventListener('keyup', ku);
         window.addEventListener('blur', blur);
         return ()=>{
+            el.style.cursor = previousCursor;
             this.el = null;
             this.keys.clear();
             this.hit.clear();
@@ -101,8 +117,9 @@ export class Input {
         this.pressed = false;
         this.hit.clear();
     }
-    setCursor(c) {
-        if (this.el && this.el.style.cursor !== c) this.el.style.cursor = c;
+    setCursor(state) {
+        const cursor = cursors[state] ?? state;
+        if (this.el && this.el.style.cursor !== cursor) this.el.style.cursor = cursor;
     }
     endFrame() {
         this.pressed = false;
