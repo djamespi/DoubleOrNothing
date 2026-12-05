@@ -1,0 +1,6 @@
+.git
+**/bin
+**/obj
+node_modules
+.npm-cache
+DoubleOrNothing/Client/wwwroot/css/tailwind.css
