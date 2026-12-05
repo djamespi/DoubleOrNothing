@@ -10,11 +10,14 @@ const DOOR = { x: 258, y: 46, w: 59, h: 82 };
 const DUST = [P.red3, P.amber2, P.amber3, P.amber4];
 const centered = { align: 'center' };
 export const progress = (t, start, end) => clamp((t - start) / (end - start), 0, 1);
+const STREET_EXIT_END = 1.55;
+const CELEBRATION_START = STREET_EXIT_END + 3;
 export const WIN_STREET = {
     rainEnd: 2.18,
-    jumps: [[2.36, 2.8], [2.94, 3.38]],
-    walkAway: 3.6,
-    duration: 5.8
+    dawn: 3.6,
+    jumps: [[CELEBRATION_START, CELEBRATION_START + 0.44], [CELEBRATION_START + 0.58, CELEBRATION_START + 1.02]],
+    walkAway: CELEBRATION_START + 1.24,
+    duration: CELEBRATION_START + 3.44
 };
 const PUDDLES = [[57, 187, 39], [181, 200, 57], [291, 181, 46]];
 
@@ -32,7 +35,7 @@ function drawPuddles(g, t, morning) {
 }
 
 function drawWinner(g, t) {
-    const exit = progress(t, 0.36, 1.55);
+    const exit = progress(t, 0.36, STREET_EXIT_END);
     const stroll = Math.max(0, t - WIN_STREET.walkAway);
     const x = 194 + exit * 45 + stroll * 18;
     if (x >= W + 12) return;
@@ -460,7 +463,7 @@ export class EpilogueArt {
         g.ctx.restore();
     }
     drawStreet(g, t, duration) {
-        const morning = ease.inOut(progress(t, 0, this.win ? WIN_STREET.walkAway : duration * 0.79));
+        const morning = ease.inOut(progress(t, 0, this.win ? WIN_STREET.dawn : duration * 0.79));
         if (morning < 1) this.night.draw(g, t);
         g.alpha(morning, ()=>this.dawn.draw(g, t));
         if (!this.win) g.alpha(0.12 + morning * 0.16, ()=>g.rect(0, 0, W, H, P.dusk));
