@@ -2,6 +2,7 @@ import { Gfx, H, W, clamp, ease, lerp, offscreen, rng } from '../engine/gfx.js';
 import { P } from '../engine/palette.js';
 import { drawChip, drawPerson } from './art.js';
 import { Office, Rain, Street, drawWalker } from './backdrops.js';
+import { DawnAvenue } from './dawn-avenue.js';
 import { money } from './game-catalog.js';
 
 const CENTER = W / 2;
@@ -182,6 +183,7 @@ export class EpilogueArt {
         this.win = win;
         this.night = new Street(false, { weather: false });
         this.dawn = new Street(true);
+        this.avenue = win ? new DawnAvenue() : null;
         this.rain = new Rain(170, 162, 214);
         this.office = win ? new Office(false) : null;
         this.officeView = win ? offscreen(W, H, ()=>{}) : null;

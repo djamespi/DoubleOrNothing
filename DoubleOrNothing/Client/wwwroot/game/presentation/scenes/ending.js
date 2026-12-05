@@ -49,8 +49,7 @@ export class EndingScene {
         }
 
         this.summaryTime += dt;
-        if (this.win) this.epilogue.updateSummaryBackground(dt);
-        else this.summaryOffice.update(dt);
+        if (!this.win) this.summaryOffice.update(dt);
         if (this.summaryTime >= 0.6 && (input.key('enter', ' ') || input.pressed)) {
             input.consume();
             audio.select();

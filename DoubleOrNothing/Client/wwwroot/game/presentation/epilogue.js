@@ -77,7 +77,9 @@ function makeShots(run, win) {
             id: 'heirloom', duration: 2.15, draw: (art, g, t)=>art.drawHeirloom(g, t, lost.id),
             dialogue: { at: 0.35, text: HEIRLOOM_LINES[lost.id] }
         });
-        return [...shots, stairs, street];
+        return [...shots, stairs, street, {
+            id: 'avenue', duration: 6, draw: (art, g, t)=>art.avenue.draw(g, t)
+        }];
     }
 
     const opening = LOSS_OPENINGS[run.ending] ?? LOSS_OPENINGS.missed;
@@ -148,17 +150,15 @@ export class Epilogue {
             }
         }
     }
-    updateSummaryBackground(dt) {
-        this.art.update('street', dt);
-    }
     drawSummaryBackground(g, elapsed) {
-        this.art.drawStreet(g, WIN_STREET.duration + elapsed, WIN_STREET.duration);
+        const lastShot = this.shots.at(-1);
+        lastShot.draw(this.art, g, lastShot.duration + elapsed);
     }
     draw(g, skipHover, skipPressed) {
         if (this.done) return;
         const shot = this.shots[this.index];
         shot.draw(this.art, g, this.time);
-        const out = shot.id === 'street' ? 1 : 1 - progress(this.time, shot.duration - 0.24, shot.duration);
+        const out = this.index === this.shots.length - 1 ? 1 : 1 - progress(this.time, shot.duration - 0.24, shot.duration);
         const visibility = progress(this.time, 0, 0.29) * out;
         if (visibility < 1) g.alpha(1 - visibility, ()=>g.rect(0, 0, W, H, P.ink0));
         g.rect(0, 0, W, 16, P.ink0);
